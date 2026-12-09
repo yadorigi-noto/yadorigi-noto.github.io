@@ -37,6 +37,7 @@ var STATUS = { HOLD: '支払い待ち', CONFIRMED: '確定', CANCELLED: 'キャ�
    ================================================================= */
 function setup() {
   var ss = SpreadsheetApp.getActive();
+  fillDefaultProps_();
   ensureSheet_(ss, SHEET_RESERVE, RESERVE_HEADERS, [4, 5]);
   var news = ensureSheet_(ss, SHEET_NEWS, ['日付', 'タイトル', '本文（任意）', 'リンク（任意）', '表示する'], [1]);
   if (news.getLastRow() === 1) {
@@ -50,6 +51,26 @@ function setup() {
   });
   ScriptApp.newTrigger('checkPayments').timeBased().everyMinutes(5).create();
   Logger.log('準備ができました。次に「デプロイ > 新しいデプロイ > ウェブアプリ」で公開してください。');
+}
+
+/* 決まっている設定は自動で入れる。鍵（SQUARE_ACCESS_TOKEN）だけは手で入れる */
+function fillDefaultProps_() {
+  var p = PropertiesService.getScriptProperties();
+  var defaults = {
+    OWNER_EMAIL: Session.getEffectiveUser().getEmail(),
+    SITE_URL: 'https://yadorigi-noto.github.io',
+    SQUARE_ENV: 'sandbox',
+    NOTE_RSS: 'https://note.com/kominka_yadorigi/rss'
+  };
+  Object.keys(defaults).forEach(function (k) { if (!p.getProperty(k) && defaults[k]) p.setProperty(k, defaults[k]); });
+  if (p.getProperty('SQUARE_ACCESS_TOKEN') && !p.getProperty('SQUARE_LOCATION_ID')) {
+    var locs = (squareFetch_('get', '/v2/locations').locations || []).filter(function (l) { return l.status === 'ACTIVE'; });
+    if (locs.length) {
+      p.setProperty('SQUARE_LOCATION_ID', locs[0].id);
+      Logger.log('SquareのロケーションIDを自動で入れました: ' + locs[0].name);
+    }
+  }
+  if (!p.getProperty('SQUARE_ACCESS_TOKEN')) Logger.log('まだ SQUARE_ACCESS_TOKEN が入っていません。入れてから、もう一度 setup を実行してください。');
 }
 
 function ensureSheet_(ss, name, headers, textCols) {
