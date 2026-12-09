@@ -474,5 +474,5 @@ h1, h2, h3 { word-break: auto-phrase; }
 .route img { width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; }
 .route p { font-size: 13px; line-height: 1.7; margin: 0; }
 .route p::before { content: counter(route); display: inline-block; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; background: var(--aka); color: var(--kinari); font-size: 12px; line-height: 20px; text-align: center; vertical-align: 1px; }
-@media (min-width: 960px) { .route { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } }
+@media (min-width: 960px) { .route { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
 .parking svg { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; }
