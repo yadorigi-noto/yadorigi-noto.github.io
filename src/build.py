@@ -84,7 +84,7 @@ def drawer():
     <a class="btn-reserve" href="reserve.html">空室を見て予約する</a>
     <p class="small">一日一組限定・{PRICE_SHORT}</p>
   </div>
-  <nav aria-label="メイン（スマホ）">{links}</nav>
+  <nav aria-label="メイン（スマホ）">{links}<a href="https://www.instagram.com/kominka_yadorigi/" target="_blank" rel="noopener">Instagram</a></nav>
   <div class="drawer-logo"><img src="assets/img/logo-white.png" alt="" width="300" height="1029" loading="lazy"></div>
 </div>"""
 
@@ -138,7 +138,7 @@ def page(name, meta, body):
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+{'<base href="/">' + chr(10) if name == '404' else ''}<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{html.escape(full_title)}</title>
 <meta name="description" content="{html.escape(desc)}">
 {noindex}<link rel="canonical" href="{url}">
@@ -172,10 +172,9 @@ def page(name, meta, body):
     parts.append(footer())
     if sticky == "reserve":
         parts.append(STICKY_RESERVE)
-    parts.append('<script src="assets/js/config.js"></script>')
-    parts.append('<script src="assets/js/main.js"></script>')
-    for s in scripts:
-        parts.append(f'<script src="assets/js/{s}"></script>')
+    js_dir = __import__("os").path.join(__import__("os").path.dirname(ROOT_CSS), "..", "js")
+    for s in ["config.js", "main.js"] + scripts:
+        parts.append(f'<script src="assets/js/{s}?v={_ver(__import__("os").path.join(js_dir, s))}"></script>')
     parts.append("</body>\n</html>\n")
     return "\n".join(parts)
 

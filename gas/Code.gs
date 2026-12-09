@@ -19,6 +19,8 @@ var TZ = 'Asia/Tokyo';
 var PRICE = { base: 15000, baseGuests: 2, extraPerGuest: 7500, maxGuests: 4 };
 var INSTAGRAM_URL = 'https://www.instagram.com/kominka_yadorigi/';
 var HOLD_MINUTES = 30;      // お支払い待ちの間、日にちを押さえておく時間
+var LINK_CLOSE_MINUTES = 24; // この時間がたったら支払い画面を閉じる（押さえが切れる前に。確認は5分ごと）
+var MEMO_LINK_CLOSED = '支払い画面を閉じました';
 var MAX_NIGHTS = 14;
 var MIN_LEAD_DAYS = 1;
 var MONTHS_AHEAD = 12;
@@ -31,7 +33,7 @@ var SHEET_CONTACT = '問い合わせ';
 
 var RESERVE_HEADERS = ['受付日時', '予約番号', '状態', 'チェックイン', 'チェックアウト', '泊数', '人数', '金額', 'お名前', 'メール', '電話', '住所', 'ご要望', 'Square注文ID', 'Square決済リンクID', '決済URL', 'メモ'];
 var COL = {}; RESERVE_HEADERS.forEach(function (h, i) { COL[h] = i; });
-var STATUS = { HOLD: '支払い待ち', CONFIRMED: '確定', CANCELLED: 'キャンセル', EXPIRED: '期限切れ' };
+var STATUS = { HOLD: '支払い待ち', CONFIRMED: '確定', CANCELLED: 'キャンセル', EXPIRED: '期限切れ', LATE: '要対応（期限後の支払い）' };
 
 /* =================================================================
    はじめに一度だけ実行
@@ -270,26 +272,76 @@ function squareCreateLink_(id, ci, co, n, g, amount, d) {
    5分ごと：お支払いが済んだか確認 → 確定メール
    ================================================================= */
 function checkPayments() {
-  var sh = sheet_(SHEET_RESERVE);
-  reserveRows_().forEach(function (r) {
-    var row = r.row;
-    if (row[COL['状態']] !== STATUS.HOLD || !row[COL['Square注文ID']]) return;
-    var paid = false;
-    try {
-      var o = squareFetch_('get', '/v2/orders/' + encodeURIComponent(row[COL['Square注文ID']])).order || {};
-      paid = o.state === 'COMPLETED' || (o.tenders && o.tenders.length > 0);
-    } catch (err) { console.warn(err); return; }
-    if (paid) {
-      sh.getRange(r.index, COL['状態'] + 1).setValue(STATUS.CONFIRMED);
-      row[COL['状態']] = STATUS.CONFIRMED;
-      sendConfirmation_(row);
-      if (prop_('ADD_TO_CALENDAR') === 'true') addToCalendar_(row);
-    } else if (!isBlocking_(row)) {
-      sh.getRange(r.index, COL['状態'] + 1).setValue(STATUS.EXPIRED);
-      try { squareFetch_('delete', '/v2/online-checkout/payment-links/' + encodeURIComponent(row[COL['Square決済リンクID']])); } catch (err) { console.warn(err); }
-    }
-  });
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return; // 前の確認がまだ動いている時は、次の回にまわす
+  try {
+    var sh = sheet_(SHEET_RESERVE);
+    reserveRows_().forEach(function (r) {
+      var row = r.row, st = row[COL['状態']];
+      if (!row[COL['Square注文ID']]) return;
+      var age = (Date.now() - toTime_(row[COL['受付日時']])) / 60000;
+      // 確認するのは「支払い待ち」と、期限切れから24時間以内のもの（期限後に払われていないか）
+      if (st !== STATUS.HOLD && !(st === STATUS.EXPIRED && age < HOLD_MINUTES + 24 * 60)) return;
+      var paid = false;
+      try {
+        var o = squareFetch_('get', '/v2/orders/' + encodeURIComponent(row[COL['Square注文ID']])).order || {};
+        paid = o.state === 'COMPLETED' || (o.tenders && o.tenders.length > 0);
+      } catch (err) { console.warn(err); return; }
+
+      if (paid && st === STATUS.HOLD) {
+        confirm_(sh, r);
+      } else if (paid) {
+        lateRow_(sh, r);
+      } else if (st === STATUS.HOLD) {
+        // 押さえが切れる前に支払い画面を閉じる（切れた後に払われて、同じ日に2組入るのを防ぐ）
+        if (age >= LINK_CLOSE_MINUTES && String(row[COL['メモ']]).indexOf(MEMO_LINK_CLOSED) < 0) {
+          try {
+            squareFetch_('delete', '/v2/online-checkout/payment-links/' + encodeURIComponent(row[COL['Square決済リンクID']]));
+          } catch (err) { console.warn(err); }
+          sh.getRange(r.index, COL['メモ'] + 1).setValue(appendMemo_(row[COL['メモ']], MEMO_LINK_CLOSED));
+        }
+        if (age >= HOLD_MINUTES) sh.getRange(r.index, COL['状態'] + 1).setValue(STATUS.EXPIRED);
+      }
+    });
+  } finally {
+    lock.releaseLock();
+  }
 }
+
+function confirm_(sh, r) {
+  var row = r.row;
+  sh.getRange(r.index, COL['状態'] + 1).setValue(STATUS.CONFIRMED);
+  row[COL['状態']] = STATUS.CONFIRMED;
+  sendConfirmation_(row);
+  if (prop_('ADD_TO_CALENDAR') === 'true') addToCalendar_(row);
+}
+
+// 期限が切れた後にお支払いがあった時：日にちが空いていれば確定、ふさがっていれば家主に連絡
+function lateRow_(sh, r) {
+  var row = r.row;
+  CacheService.getScriptCache().remove('ota');
+  var booked = {}; bookedNights_().forEach(function (k) { booked[k] = true; });
+  var clash = false; eachNight_(toDate_(row[COL['チェックイン']]), toDate_(row[COL['チェックアウト']]), function (k) { if (booked[k]) clash = true; });
+  if (!clash) {
+    confirm_(sh, r);
+    sh.getRange(r.index, COL['メモ'] + 1).setValue(appendMemo_(row[COL['メモ']], '期限後のお支払い→空いていたので確定'));
+    return;
+  }
+  sh.getRange(r.index, COL['状態'] + 1).setValue(STATUS.LATE);
+  notifyOwner_('【要対応】期限後にお支払いがありました（' + row[COL['予約番号']] + '）',
+    ['予約の押さえが切れた後にお支払いがありましたが、その日はすでにほかの予約で埋まっています。',
+     'お客様に連絡のうえ、Squareの管理画面から返金してください。',
+     '',
+     '予約番号：' + row[COL['予約番号']],
+     '日にち：' + ymd_(row[COL['チェックイン']]) + ' 〜 ' + ymd_(row[COL['チェックアウト']]),
+     'お名前：' + row[COL['お名前']],
+     'メール：' + row[COL['メール']],
+     '電話：' + row[COL['電話']],
+     '金額：' + Number(row[COL['金額']]).toLocaleString('ja-JP') + '円'].join('\n'));
+}
+
+function toTime_(v) { var t = v instanceof Date ? v : new Date(v); return t.getTime(); }
+function appendMemo_(memo, text) { return memo ? memo + ' / ' + text : text; }
 
 function sendConfirmation_(row) {
   var ci = toDate_(row[COL['チェックイン']]), co = toDate_(row[COL['チェックアウト']]);

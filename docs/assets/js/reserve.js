@@ -143,7 +143,7 @@
     var f = form;
     var need = [['name', 'お名前'], ['email', 'メールアドレス'], ['phone', '電話番号'], ['address', 'ご住所']];
     if (f.arrival && !f.arrival.value) need.push(['arrival', '到着予定時刻']);
-    for (var i = 0; i < need.length; i++) if (!f[need[i][0]].value.trim()) { f[need[i][0]].focus(); return showMsg(need[i][1] + 'をご入力ください。'); }
+    for (var i = 0; i < need.length; i++) if (!f[need[i][0]].value.trim()) { f[need[i][0]].focus(); return showMsg(need[i][1] + (need[i][0] === 'arrival' ? 'をお選びください。' : 'をご入力ください。')); }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value.trim())) { f.email.focus(); return showMsg('メールアドレスの形をご確認ください。'); }
     if (!/^[0-9０-９\-－+() ]{10,}$/.test(f.phone.value.trim())) { f.phone.focus(); return showMsg('電話番号をご確認ください。'); }
     if (!f.agree.checked) return showMsg('キャンセルポリシーとハウスルールへの同意にチェックを入れてください。');
