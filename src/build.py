@@ -158,7 +158,8 @@ def page(name, meta, body):
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-{'<base href="/">' + chr(10) if name == '404' else ''}{ga_tag()}<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+{'<base href="/">' + chr(10) if name == '404' else ''}<meta name="google-site-verification" content="9Um9lSTKtAnsai_YGigWlLWI4BKDRpiZs-wNcurOKaw">
+{ga_tag()}<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{html.escape(full_title)}</title>
 <meta name="description" content="{html.escape(desc)}">
 {noindex}<link rel="canonical" href="{url}">
