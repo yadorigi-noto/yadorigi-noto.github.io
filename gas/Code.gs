@@ -242,7 +242,7 @@ function squareFetch_(method, path, body) {
 
 function squareCreateLink_(id, ci, co, n, g, amount, d) {
   var site = prop_('SITE_URL').replace(/\/$/, '');
-  var data = squareFetch_('post', '/v2/online-checkout/payment-links', {
+  var body = {
     idempotency_key: id,
     quick_pay: {
       name: '古民家やどり木 ご宿泊 ' + ci.replace(/-/g, '/') + '〜' + co.replace(/-/g, '/') + '（' + n + '泊・' + g + '名）',
@@ -252,7 +252,16 @@ function squareCreateLink_(id, ci, co, n, g, amount, d) {
     checkout_options: { redirect_url: site + '/thanks.html', ask_for_shipping_address: false },
     pre_populated_data: { buyer_email: d.email },
     payment_note: '予約番号 ' + id
-  });
+  };
+  var data;
+  try {
+    data = squareFetch_('post', '/v2/online-checkout/payment-links', body);
+  } catch (err) {
+    // Squareがメールアドレスを受け付けない時は、入力欄を空にして作り直す（お客様は支払い画面で入力できる）
+    if (String(err).indexOf('INVALID_EMAIL_ADDRESS') < 0) throw err;
+    delete body.pre_populated_data;
+    data = squareFetch_('post', '/v2/online-checkout/payment-links', body);
+  }
   return data.payment_link;
 }
 
