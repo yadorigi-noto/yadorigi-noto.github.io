@@ -18,7 +18,7 @@ SITE_NAME = "古民家やどり木"
 # 公開時のURL（独自ドメインを取ったらここを書き換えて再実行）
 SITE_URL = "https://yadorigi-noto.com"
 # 公開日（承認③）までは検索エンジンに載せない。公開するときに False にして作り直す
-PRELAUNCH = True
+PRELAUNCH = False
 
 # 書体を変えるときは、ここと assets/css/style.css の --font-* を変えます
 FONTS_URL = ("https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700"
