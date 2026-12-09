@@ -467,3 +467,11 @@ h1, h2, h3 { word-break: auto-phrase; }
 .insta-row .instagram-media, .insta-row iframe { flex: 0 0 min(326px, 85%) !important; min-width: 0 !important; max-width: 326px !important; margin: 0 !important; scroll-snap-align: start; }
 .insta-row blockquote.instagram-media { background: #fff; border: 1px solid var(--line, #D9D3C5); padding: 24px; font-size: 14px; }
 @media (min-width: 1000px) { .insta-row { justify-content: center; overflow: visible; } }
+
+/* ---------- アクセス：宿までの道順 ---------- */
+.route { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 8px; counter-reset: route; }
+.route li { display: flex; flex-direction: column; gap: 8px; counter-increment: route; }
+.route img { width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; }
+.route p { font-size: 13px; line-height: 1.7; margin: 0; }
+.route p::before { content: counter(route); display: inline-block; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; background: var(--aka); color: var(--kinari); font-size: 12px; line-height: 20px; text-align: center; vertical-align: 1px; }
+@media (min-width: 960px) { .route { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } }
