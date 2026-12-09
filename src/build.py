@@ -117,6 +117,14 @@ def footer():
 STICKY_RESERVE = """<div class="sticky-cta"><a class="btn-reserve" href="reserve.html">空室を見て予約する</a></div>"""
 
 
+import hashlib as _h
+ROOT_CSS = __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "docs", "assets", "css", "style.css")  # ASSET_V
+def _ver(path):
+    try:
+        return _h.md5(open(path,'rb').read()).hexdigest()[:8]
+    except OSError:
+        return "1"
+
 def page(name, meta, body):
     title = meta.get("title", "")
     full_title = f"{title}｜{SITE_NAME}" if title and name != "index" else f"{SITE_NAME}｜能登の原風景に泊まる 一日一組限定の古民家ゲストハウス"
@@ -147,7 +155,7 @@ def page(name, meta, body):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS_URL.replace('&', '&amp;')}">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v={_ver(ROOT_CSS)}">
 {meta.get('head', '')}
 </head>
 <body class="{'top' if name == 'index' else 'lower'}">
