@@ -17,6 +17,7 @@
 
 var TZ = 'Asia/Tokyo';
 var PRICE = { base: 15000, baseGuests: 2, extraPerGuest: 7500, maxGuests: 4 };
+var INSTAGRAM_URL = 'https://www.instagram.com/kominka_yadorigi/';
 var HOLD_MINUTES = 30;      // お支払い待ちの間、日にちを押さえておく時間
 var MAX_NIGHTS = 14;
 var MIN_LEAD_DAYS = 1;
@@ -305,6 +306,10 @@ function sendConfirmation_(row) {
     '4日前まで無料、3日前30%、2日前50%、前日80%、当日・連絡なし100%です。',
     'キャンセルやご変更は、このメールにご返信ください。',
     '',
+    '宿の日々の様子や季節の景色は、Instagramで発信しています。',
+    'よろしければ、お越しの前にのぞいてみてください。',
+    INSTAGRAM_URL,
+    '',
     '古民家やどり木　家主 mai',
     prop_('SITE_URL')
   ].join('\n');
@@ -362,7 +367,7 @@ function contact_(d) {
   sheet_(SHEET_CONTACT).appendRow([new Date(), name, email, msg]);
   MailApp.sendEmail({ to: prop_('OWNER_EMAIL'), subject: '【やどり木HP】お問い合わせ：' + name + 'さま', body: msg + '\n\n―――\n' + name + '\n' + email + '\n（このメールに返信すると、お客さまに届きます）', replyTo: email, name: 'やどり木HP' });
   MailApp.sendEmail({ to: email, subject: '【古民家やどり木】お問い合わせを受け付けました', name: '古民家やどり木', replyTo: prop_('OWNER_EMAIL'),
-    body: name + ' さま\n\nお問い合わせありがとうございます。古民家やどり木です。\n原則、当日から2日以内にご返信します。\n\n―― お問い合わせ内容 ――\n' + msg + '\n\n古民家やどり木\n' + prop_('SITE_URL') });
+    body: name + ' さま\n\nお問い合わせありがとうございます。古民家やどり木です。\n原則、当日から2日以内にご返信します。\n\n―― お問い合わせ内容 ――\n' + msg + '\n\n古民家やどり木\n' + prop_('SITE_URL') + '\nInstagram：' + INSTAGRAM_URL });
   return { ok: true };
 }
 
