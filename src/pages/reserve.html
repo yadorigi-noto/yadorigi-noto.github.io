@@ -1,0 +1,98 @@
+<!--
+title: ご予約
+description: 古民家やどり木のご予約。空いている日をカレンダーで確かめて、そのままお支払いまで済ませられます。一日一組限定、1組15,000円〜（2名まで同額）。
+nav: reserve
+sticky: pay
+cta: 0
+scripts: reserve.js
+-->
+<div class="wrap-narrow page-head" style="gap:16px">
+  <p class="label">reserve</p>
+  <h1 class="h-page">ご予約</h1>
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <span class="badge badge-aka">一日一組限定</span>
+    <span class="note">最大4名・素泊まり</span>
+  </div>
+  <ol class="steps" aria-label="予約の流れ">
+    <li class="on">1 日にち・人数</li><li>2 お客さま情報</li><li>3 お支払い</li>
+  </ol>
+  <p class="note">入力は3分ほど。会員登録は不要です。4日前までキャンセル無料。</p>
+</div>
+
+<form class="wrap-narrow" data-reserve-form novalidate>
+  <div class="reserve-grid">
+    <div class="stack" style="gap:32px">
+      <section class="stack" style="padding-top:32px;gap:16px" aria-labelledby="h-date">
+        <h2 class="h-item" id="h-date" style="font-family:var(--font-body);font-size:16px">1. 日にちを選ぶ</h2>
+        <p class="note" style="margin-top:-8px">チェックインの日、チェックアウトの日の順に押してください。</p>
+        <div class="cal-nav">
+          <button type="button" aria-label="前の月" data-cal-prev><svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1L1 7l6 6" stroke="#292724" fill="none" stroke-width="1.2"></path></svg></button>
+          <p class="cal-month" data-cal-title aria-live="polite"></p>
+          <button type="button" aria-label="次の月" data-cal-next><svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" stroke="#292724" fill="none" stroke-width="1.2"></path></svg></button>
+        </div>
+        <div class="cal" data-cal role="grid" aria-label="空室カレンダー"></div>
+        <div class="cal-legend"><span>○ 空室</span><span>× 満室</span><span><i></i> 選択中</span></div>
+        <p class="cal-status" data-cal-status aria-live="polite"></p>
+      </section>
+
+      <section class="stack" style="gap:16px" aria-labelledby="h-guests">
+        <h2 class="h-item" id="h-guests" style="font-family:var(--font-body);font-size:16px">2. 人数を選ぶ</h2>
+        <div class="counter">
+          <span>宿泊人数</span>
+          <div>
+            <button type="button" aria-label="1名減らす" data-guests-minus>−</button>
+            <output data-guests-out aria-live="polite">2名</output>
+            <button type="button" aria-label="1名増やす" data-guests-plus>＋</button>
+          </div>
+        </div>
+        <p class="note">未就学のお子さまは人数に含めず、無料です。ご要望欄に人数をお書きください。</p>
+      </section>
+
+      <section class="stack" style="gap:16px" aria-labelledby="h-info">
+        <h2 class="h-item" id="h-info" style="font-family:var(--font-body);font-size:16px">3. お客さま情報</h2>
+        <label class="field"><span>お名前<span class="req">必須</span></span><input type="text" name="name" autocomplete="name" required></label>
+        <label class="field"><span>メールアドレス<span class="req">必須</span></span><input type="email" name="email" autocomplete="email" required></label>
+        <label class="field"><span>電話番号<span class="req">必須</span></span><input type="tel" name="phone" autocomplete="tel" required></label>
+        <label class="field"><span>ご住所<span class="req">必須</span></span><input type="text" name="address" autocomplete="street-address" required></label>
+        <label class="field">到着予定時刻・ご要望（任意）<textarea name="note" rows="3"></textarea></label>
+        <label class="hp-field" aria-hidden="true">この欄は空のままにしてください<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+      </section>
+
+      <section class="stack" style="gap:12px" aria-labelledby="h-cancel">
+        <h2 class="h-item" id="h-cancel" style="font-family:var(--font-body);font-size:16px">キャンセルポリシー</h2>
+        <div class="cancel-table">
+          <span>4日前まで</span><span>無料</span>
+          <span>3日前</span><span>30%</span>
+          <span>2日前</span><span>50%</span>
+          <span>前日</span><span>80%</span>
+          <span>当日・連絡なし</span><span>100%</span>
+        </div>
+        <label class="check"><input type="checkbox" name="agree" required>キャンセルポリシーと<a href="faq.html#house-rules" target="_blank">ハウスルール</a>に同意します</label>
+      </section>
+    </div>
+
+    <aside class="reserve-side" style="padding-top:32px">
+      <div class="summary" aria-live="polite">
+        <div><span>チェックイン</span><span data-sum-in>未選択</span></div>
+        <div><span>チェックアウト</span><span data-sum-out>未選択</span></div>
+        <div><span>人数</span><span data-sum-guests>2名</span></div>
+        <div class="total"><span>合計（税込）</span><strong data-sum-total>—</strong></div>
+        <p class="small" style="line-height:1.8">1組 15,000円（2名まで同額）。3名目から1名7,500円を追加します。</p>
+      </div>
+      <p class="form-msg" data-form-msg role="alert" hidden></p>
+      <button class="btn-reserve pc-only" type="submit" style="min-height:60px">お支払いへ進む</button>
+      <ul class="assure">
+        <li>4日前までキャンセル無料</li>
+        <li>お支払いはSquareの安全な決済ページで（カード情報はこのサイトに残りません）</li>
+        <li>決済が終わると、数分で予約確定のメールが届きます</li>
+      </ul>
+      <p class="note" style="text-align:center">わからないことは <a href="faq.html">よくある質問</a>・<a href="contact.html">お問い合わせ</a> へ</p>
+    </aside>
+  </div>
+
+  <div style="height:48px"></div>
+  <div class="sticky-cta sticky-pay" style="margin:0 calc(var(--pad) * -1)">
+    <div class="amount"><span data-bar-label>1泊・2名</span><span data-bar-total>—</span></div>
+    <button class="btn-reserve" type="submit">お支払いへ進む</button>
+  </div>
+</form>

@@ -1,0 +1,30 @@
+<!--
+title: お問い合わせ
+description: 古民家やどり木へのお問い合わせ。ご予約以外のご相談はこちらのフォームからお送りください。
+nav: contact
+scripts: contact.js
+-->
+<div class="wrap-narrow page-head">
+  <p class="label">contact</p>
+  <h1 class="h-page">お問い合わせ</h1>
+</div>
+<div class="wrap-narrow">
+  <section class="stack text" style="padding-top:24px">
+    <p class="lead">ご予約は<a href="reserve.html">予約ページ</a>から承ります。それ以外のご相談は、こちらのフォームからお送りください。原則、当日から2日以内にご返信します。</p>
+    <form class="stack" data-contact-form novalidate>
+      <label class="field"><span>お名前<span class="req">必須</span></span>
+        <input type="text" name="name" autocomplete="name" required>
+      </label>
+      <label class="field"><span>メールアドレス<span class="req">必須</span></span>
+        <input type="email" name="email" autocomplete="email" required>
+      </label>
+      <label class="field"><span>お問い合わせ内容<span class="req">必須</span></span>
+        <textarea name="message" rows="6" required></textarea>
+      </label>
+      <label class="hp-field" aria-hidden="true">この欄は空のままにしてください<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+      <p class="form-msg" data-form-msg role="status" hidden></p>
+      <button class="btn-dark" type="submit">送信する</button>
+    </form>
+    <p class="small">メールでのお問い合わせ：<a href="mailto:mk050208@gmail.com">mk050208@gmail.com</a></p>
+  </section>
+</div>
