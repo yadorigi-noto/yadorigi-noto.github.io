@@ -150,7 +150,7 @@
     api.post({
       action: 'reserve', checkin: key(state.checkin), checkout: key(state.checkout), guests: state.guests,
       name: f.name.value.trim(), email: f.email.value.trim(), phone: f.phone.value.trim(),
-      address: f.address.value.trim(), note: f.note.value.trim(), website: f.website.value
+      address: f.address.value.trim(), note: [f.arrival && f.arrival.value ? '到着予定：' + f.arrival.value : '', f.note.value.trim()].filter(Boolean).join('\n'), website: f.website.value
     }).then(function (res) {
       if (res && res.ok && res.url) { window.location.href = res.url; return; }
       setSending(false);
