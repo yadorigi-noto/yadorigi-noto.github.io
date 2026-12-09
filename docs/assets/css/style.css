@@ -478,3 +478,8 @@ h1, h2, h3 { word-break: auto-phrase; }
 .parking svg { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; }
 
 .route-caution{display:block;margin-top:.4em;color:var(--aka);font-weight:700}
+
+.insta-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:720px;margin:0 auto;width:100%}
+.insta-grid a{display:block;aspect-ratio:1/1;overflow:hidden}
+.insta-grid img{width:100%;height:100%;object-fit:cover;transition:opacity .2s}
+.insta-grid a:hover img{opacity:.85}

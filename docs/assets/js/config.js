@@ -6,6 +6,9 @@ window.YADORIGI = {
   // 空のあいだは、予約カレンダーは「準備中」表示、お知らせは下の FALLBACK_NEWS を表示します。
   API_URL: "https://script.google.com/macros/s/AKfycbyvJ8dPelkYjYJ61gIdMQd9B3Iu3PLreR5zMHo7Ph5YMxcl460JYoxC704n12nWVNfyMQ/exec",
 
+  // Googleアナリティクスの測定ID（「G-」で始まる文字）。空のあいだは計測しません。
+  GA_ID: "",
+
   // noteを公開したら true に。「宿について」の最後に最新記事が1本出ます。
   NOTE_ENABLED: false,
 
