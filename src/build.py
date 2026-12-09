@@ -17,6 +17,8 @@ OUT = ROOT / "docs"
 SITE_NAME = "古民家やどり木"
 # 公開時のURL（独自ドメインを取ったらここを書き換えて再実行）
 SITE_URL = "https://yadorigi-noto.jp"
+# 公開日（承認③）までは検索エンジンに載せない。公開するときに False にして作り直す
+PRELAUNCH = True
 
 # 書体を変えるときは、ここと assets/css/style.css の --font-* を変えます
 FONTS_URL = ("https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700"
@@ -123,7 +125,7 @@ def page(name, meta, body):
     hero = meta.get("hero") == "1"
     sticky = meta.get("sticky", "reserve")
     scripts = [s.strip() for s in meta.get("scripts", "").split(",") if s.strip()]
-    noindex = '<meta name="robots" content="noindex">\n' if meta.get("noindex") == "1" else ""
+    noindex = '<meta name="robots" content="noindex">\n' if (PRELAUNCH or meta.get("noindex") == "1") else ""
     parts = [f"""<!doctype html>
 <html lang="ja">
 <head>
@@ -182,7 +184,8 @@ def main():
     (OUT / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sm}</urlset>\n',
         encoding="utf-8")
-    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
+    robots = "User-agent: *\nDisallow: /\n" if PRELAUNCH else f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n"
+    (OUT / "robots.txt").write_text(robots, encoding="utf-8")
     print(f"{len(pages)} pages built")
 
 
