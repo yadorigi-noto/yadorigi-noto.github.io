@@ -457,3 +457,7 @@ body.menu-open { overflow: hidden; }
 @media (min-width: 960px) { .pc-only { display: inline-block !important; } .sp-only { display: none !important; } }
 h1, h2, h3 { word-break: auto-phrase; }
 @media (max-width: 959px) { .h-section { letter-spacing: 0.08em; } }
+@media (min-width: 960px) {
+  .brand-ja, .brand-en, .gnav a { white-space: nowrap; }
+  .gnav { gap: clamp(14px, 1.9vw, 32px); font-size: clamp(13px, 1.1vw, 14px); letter-spacing: 0.08em; }
+}
