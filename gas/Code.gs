@@ -9,7 +9,7 @@
  *   SQUARE_LOCATION_ID   … Squareの店舗（ロケーション）ID
  *   SQUARE_ENV           … sandbox（お試し）または production（本番）
  *   OWNER_EMAIL          … 予約・問い合わせの通知先（家主のGmail）
- *   SITE_URL             … 公開しているサイトのURL（例 https://yadorigi-noto.jp）
+ *   SITE_URL             … 公開しているサイトのURL（例 https://yadorigi-noto.com）
  *   ICAL_URLS            … Airbnb・Booking.com のカレンダー書き出しURL（1行に1つ）
  *   NOTE_RSS             … https://note.com/kominka_yadorigi/rss
  *   ADD_TO_CALENDAR      … true にすると、確定した予約を家主のGoogleカレンダーに入れます
