@@ -125,6 +125,26 @@ def _ver(path):
     except OSError:
         return "1"
 
+def _ga_id():
+    import re, os
+    cfg = os.path.join(os.path.dirname(ROOT_CSS), "..", "js", "config.js")
+    m = re.search(r'GA_ID:\s*"([^"]*)"', open(cfg, encoding="utf-8").read())
+    return m.group(1) if m else ""
+
+def ga_tag():
+    gid = _ga_id()
+    if not gid:
+        return ""
+    return f"""<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id={gid}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){{dataLayer.push(arguments);}}
+  gtag('js', new Date());
+  gtag('config', '{gid}');
+</script>
+"""
+
 def page(name, meta, body):
     title = meta.get("title", "")
     full_title = f"{title}｜{SITE_NAME}" if title and name != "index" else f"{SITE_NAME}｜能登の原風景に泊まる 一日一組限定の古民家ゲストハウス"
@@ -138,7 +158,7 @@ def page(name, meta, body):
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-{'<base href="/">' + chr(10) if name == '404' else ''}<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+{'<base href="/">' + chr(10) if name == '404' else ''}{ga_tag()}<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{html.escape(full_title)}</title>
 <meta name="description" content="{html.escape(desc)}">
 {noindex}<link rel="canonical" href="{url}">

@@ -41,18 +41,8 @@
   };
 })();
 
-/* アクセス解析（config.js の GA_ID が入っているときだけ読み込む） */
+/* アクセス解析（タグは各ページの<head>に入っています。ここでは予約完了だけ記録） */
 (function () {
-  var id = (window.YADORIGI || {}).GA_ID;
-  if (!id) return;
-  var s = document.createElement('script');
-  s.async = true;
-  s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
-  document.head.appendChild(s);
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = function () { window.dataLayer.push(arguments); };
-  window.gtag('js', new Date());
-  window.gtag('config', id);
-  // 予約完了ページに来たら「予約完了」として記録
+  if (typeof window.gtag !== 'function') return;
   if (/thanks\.html$/.test(location.pathname)) window.gtag('event', 'reservation_complete');
 })();
