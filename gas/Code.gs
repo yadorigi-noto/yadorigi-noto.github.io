@@ -260,6 +260,7 @@ function squareCreateLink_(id, ci, co, n, g, amount, d) {
     // Squareがメールアドレスを受け付けない時は、入力欄を空にして作り直す（お客様は支払い画面で入力できる）
     if (String(err).indexOf('INVALID_EMAIL_ADDRESS') < 0) throw err;
     delete body.pre_populated_data;
+    body.idempotency_key = id + '-r';
     data = squareFetch_('post', '/v2/online-checkout/payment-links', body);
   }
   return data.payment_link;
