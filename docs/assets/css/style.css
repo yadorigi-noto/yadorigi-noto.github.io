@@ -461,3 +461,9 @@ h1, h2, h3 { word-break: auto-phrase; }
   .brand-ja, .brand-en, .gnav a { white-space: nowrap; }
   .gnav { gap: clamp(14px, 1.9vw, 32px); font-size: clamp(13px, 1.1vw, 14px); letter-spacing: 0.08em; }
 }
+
+/* Instagram */
+.insta-row { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; -webkit-overflow-scrolling: touch; }
+.insta-row .instagram-media, .insta-row iframe { flex: 0 0 min(326px, 85%) !important; min-width: 0 !important; max-width: 326px !important; margin: 0 !important; scroll-snap-align: start; }
+.insta-row blockquote.instagram-media { background: #fff; border: 1px solid var(--line, #D9D3C5); padding: 24px; font-size: 14px; }
+@media (min-width: 1000px) { .insta-row { justify-content: center; overflow: visible; } }
