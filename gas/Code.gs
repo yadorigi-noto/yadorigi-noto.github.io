@@ -51,7 +51,7 @@ function setup() {
     if (t.getHandlerFunction() === 'checkPayments') ScriptApp.deleteTrigger(t);
   });
   ScriptApp.newTrigger('checkPayments').timeBased().everyMinutes(5).create();
-  Logger.log('準備ができました。次に「デプロイ > 新しいデプロイ > ウェブアプリ」で公開してください。');
+  Logger.log('準備ができました。初めての時だけ「デプロイ > 新しいデプロイ > ウェブアプリ」で公開。2回目からは「デプロイ > デプロイを管理 > 鉛筆 > 新しいバージョン」にしてください（URLが変わりません）。');
 }
 
 /* 決まっている設定は自動で入れる。鍵（SQUARE_ACCESS_TOKEN）だけは手で入れる */
