@@ -49,7 +49,7 @@ function setup() {
   ensureSheet_(ss, SHEET_RESERVE, RESERVE_HEADERS, [4, 5]);
   var news = ensureSheet_(ss, SHEET_NEWS, ['日付', 'タイトル', '本文（任意）', 'リンク（任意）', '表示する'], [1]);
   if (news.getLastRow() === 1) {
-    news.appendRow(['2027-01-15', 'ホームページを公開しました', '', '', true]);
+    news.appendRow(['2026-12-09', 'ホームページを公開しました', '', '', true]);
     news.getRange('E2:E').insertCheckboxes();
   }
   ensureSheet_(ss, SHEET_CLOSED, ['日付', 'メモ（例：家主不在）'], [1]);
