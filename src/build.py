@@ -141,7 +141,14 @@ def ga_tag():
   window.dataLayer = window.dataLayer || [];
   function gtag(){{dataLayer.push(arguments);}}
   gtag('js', new Date());
-  gtag('config', '{gid}');
+  /* 家主・制作側の閲覧を集計から外す：一度 ?staff=on を付けて開いたブラウザは「内部」扱い（?staff=off で解除） */
+  try {{
+    var q = location.search;
+    if (/[?&]staff=on/.test(q)) localStorage.setItem('yadorigi_staff', '1');
+    if (/[?&]staff=off/.test(q)) localStorage.removeItem('yadorigi_staff');
+    var staff = localStorage.getItem('yadorigi_staff') === '1';
+  }} catch (e) {{ var staff = false; }}
+  gtag('config', '{gid}', staff ? {{ traffic_type: 'internal' }} : {{}});
 </script>
 """
 
