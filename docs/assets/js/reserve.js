@@ -153,7 +153,15 @@
       name: f.name.value.trim(), email: f.email.value.trim(), phone: f.phone.value.trim(),
       address: f.address.value.trim(), note: [f.arrival && f.arrival.value ? '到着予定：' + f.arrival.value : '', f.note.value.trim()].filter(Boolean).join('\n'), website: f.website.value
     }).then(function (res) {
-      if (res && res.ok && res.url) { window.location.href = res.url; return; }
+      if (res && res.ok && res.url) {
+        /* アクセス解析：決済画面へ進んだ（予約の途中まで） */
+        var went = false, go = function () { if (went) return; went = true; window.location.href = res.url; };
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', 'begin_checkout', { currency: 'JPY', nights: Math.round((state.checkout - state.checkin) / 864e5), guests: state.guests, event_callback: go, event_timeout: 1500 });
+          setTimeout(go, 1600);
+        } else go();
+        return;
+      }
       setSending(false);
       showMsg((res && res.error) || 'ご予約を受け付けられませんでした。時間をおいてもう一度お試しください。');
       if (res && res.code === 'UNAVAILABLE') { state.checkin = state.checkout = null; load(); }

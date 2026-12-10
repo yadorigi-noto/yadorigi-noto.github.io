@@ -13,7 +13,7 @@
     if (!api || !api.enabled()) return show('ただいまフォームの準備中です。お手数ですが、下のメールアドレスへ直接お送りください。', true);
     btn.disabled = true; btn.textContent = '送信しています…';
     api.post(d).then(function (res) {
-      if (res && res.ok) { form.reset(); show('お問い合わせを受け付けました。確認のメールをお送りしています。原則、当日から2日以内にご返信します。'); }
+      if (res && res.ok) { if (typeof window.gtag === 'function') window.gtag('event', 'generate_lead', { method: 'contact_form' }); form.reset(); show('お問い合わせを受け付けました。確認のメールをお送りしています。原則、当日から2日以内にご返信します。'); }
       else show((res && res.error) || '送信できませんでした。時間をおいてもう一度お試しください。', true);
     }).catch(function () { show('送信できませんでした。通信状況をご確認のうえ、もう一度お試しください。', true); })
       .then(function () { btn.disabled = false; btn.textContent = '送信する'; });
