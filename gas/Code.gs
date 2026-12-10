@@ -17,6 +17,11 @@
 
 var TZ = 'Asia/Tokyo';
 var PRICE = { base: 15000, baseGuests: 2, extraPerGuest: 7500, maxGuests: 4 };
+// 期間限定の料金（その日の「夜」で判定）。days: 0=日〜6=土。except: 祝日の前の夜など、通常料金にする日
+// 変えるときは docs/assets/js/config.js の PRICE.special も同じにする
+var PRICE_SPECIAL = [
+  { from: '2027-01-04', to: '2027-02-28', days: [0, 1, 2, 3, 4], except: ['2027-01-10', '2027-02-10', '2027-02-22'], base: 13000 }
+];
 var INSTAGRAM_URL = 'https://www.instagram.com/kominka_yadorigi/';
 var HOLD_MINUTES = 30;      // お支払い待ちの間、日にちを押さえておく時間
 var LINK_CLOSE_MINUTES = 24; // この時間がたったら支払い画面を閉じる（押さえが切れる前に。確認は5分ごと）
@@ -216,7 +221,7 @@ function reserve_(d) {
     var clash = false; eachNight_(ci, co, function (k) { if (booked[k]) clash = true; });
     if (clash) return { ok: false, code: 'UNAVAILABLE', error: '申し訳ありません。選ばれた日はちょうど埋まってしまいました。別の日をお選びください。' };
 
-    var amount = (PRICE.base + Math.max(0, g - PRICE.baseGuests) * PRICE.extraPerGuest) * n;
+    var amount = 0; eachNight_(ci, co, function (k) { amount += nightPrice_(k, g); });
     var id = 'Y' + Utilities.formatDate(new Date(), TZ, 'yyMMdd') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
     var link = squareCreateLink_(id, ymd_(ci), ymd_(co), n, g, amount, d);
     var row = [new Date(), id, STATUS.HOLD, ymd_(ci), ymd_(co), n, g, amount, d.name, d.email, d.phone, d.address, d.note,
@@ -467,6 +472,13 @@ function ymd_(v) {
   return m ? m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2) : '';
 }
 function toDate_(v) { var k = ymd_(v); if (!k) return null; var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function nightPrice_(k, g) { // k = 'YYYY-MM-DD'（その日の夜）
+  var base = PRICE.base, dow = toDate_(k).getDay();
+  PRICE_SPECIAL.forEach(function (r) {
+    if (k >= r.from && k <= r.to && r.days.indexOf(dow) >= 0 && (r.except || []).indexOf(k) < 0) base = r.base;
+  });
+  return base + Math.max(0, g - PRICE.baseGuests) * PRICE.extraPerGuest;
+}
 function addDays_(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
 function jpDate_(d) { return (d.getMonth() + 1) + '月' + d.getDate() + '日（' + '日月火水木金土'.charAt(d.getDay()) + '）'; }
 function notifyOwner_(subject, body) { var to = prop_('OWNER_EMAIL'); if (to) MailApp.sendEmail({ to: to, subject: subject, body: body, name: 'やどり木HP' }); }

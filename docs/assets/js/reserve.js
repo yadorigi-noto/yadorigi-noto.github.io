@@ -33,7 +33,17 @@
   function nights(a, b) { return Math.round((b - a) / 86400000); }
   function jp(d) { return (d.getMonth() + 1) + '月' + d.getDate() + '日（' + WEEK[d.getDay()] + '）'; }
   function yen(n) { return n.toLocaleString('ja-JP') + '円'; }
-  function perNight(g) { return P.base + Math.max(0, g - P.baseGuests) * P.extraPerGuest; }
+  function perNight(g, d) {
+    var base = P.base;
+    if (d) {
+      var k = key(d), dow = d.getDay();
+      (P.special || []).forEach(function (r) {
+        if (k >= r.from && k <= r.to && r.days.indexOf(dow) >= 0 && (r.except || []).indexOf(k) < 0) base = r.base;
+      });
+    }
+    return base + Math.max(0, g - P.baseGuests) * P.extraPerGuest;
+  }
+  function stayTotal(g, a, b) { var t = 0; for (var d = new Date(a); d < b; d = addDays(d, 1)) t += perNight(g, d); return t; }
   function rangeFree(a, b) { for (var d = new Date(a); d < b; d = addDays(d, 1)) if (state.booked[key(d)]) return false; return true; }
 
   /* ---------- 空き状況の読み込み ---------- */
@@ -121,7 +131,7 @@
     $('[data-sum-in]').textContent = state.checkin ? jp(state.checkin) : '未選択';
     $('[data-sum-out]').textContent = state.checkout ? jp(state.checkout) + '　' + n + '泊' : '未選択';
     $('[data-sum-guests]').textContent = g + '名';
-    var total = n ? perNight(g) * n : 0;
+    var total = n ? stayTotal(g, state.checkin, state.checkout) : 0;
     $('[data-sum-total]').textContent = n ? yen(total) : '—';
     $('[data-bar-label]').textContent = (n || 1) + '泊・' + g + '名';
     $('[data-bar-total]').textContent = n ? yen(total) : yen(perNight(g)) + '〜';

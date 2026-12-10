@@ -13,7 +13,12 @@ window.YADORIGI = {
   NOTE_ENABLED: false,
 
   // 料金（表示用。実際の請求額はGoogle Apps Script側で計算し直します）
-  PRICE: { base: 15000, baseGuests: 2, extraPerGuest: 7500, maxGuests: 4 },
+  // special: 期間限定の料金（その日の「夜」で判定。days: 0=日〜6=土、except: 通常料金にする夜）
+  // 変えるときは gas/Code.gs の PRICE_SPECIAL も同じにする
+  PRICE: { base: 15000, baseGuests: 2, extraPerGuest: 7500, maxGuests: 4,
+    special: [
+      { from: "2027-01-04", to: "2027-02-28", days: [0, 1, 2, 3, 4], except: ["2027-01-10", "2027-02-10", "2027-02-22"], base: 13000 }
+    ] },
 
   // 予約を受け付ける範囲
   MIN_LEAD_DAYS: 1,      // 何日後から予約できるか（1 = 明日から）
