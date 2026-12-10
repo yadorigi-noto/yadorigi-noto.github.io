@@ -5,7 +5,6 @@
  * 作成: Claude（claude.ai プロジェクト「HP制作」）
  */
 var GA_PROPERTY = 'properties/541910228';          // GA4 プロパティ「古民家やどり木」
-var SC_SITE = 'https://yadorigi-noto.com/';        // Search Console のプロパティ
 var SHEET_ID = '1_aYSJxRVnvIzHjPtcm_oF3zunQmeA9n-6d75LjGcqMM'; // 書き出し先「やどり木 月次レポート用データ（GA・サーチコンソール）」
 var EVENTS = ['reservation_complete', 'begin_checkout', 'generate_lead', 'click', 'scroll'];
 
@@ -55,16 +54,14 @@ function writeMonth_(start, end) {
     add('GA ランディングページ', ga_([cur], ['landingPage'], ['sessions', 'engagedSessions', 'keyEvents'], 15));
   } catch (e) { add('GA エラー', [[String(e)]]); }
 
-  // ---- Search Console（データは2〜3日遅れ）----
-  try {
-    add('Search Console 合計（今月 / 前月）', [['期間', 'クリック', '表示回数', 'CTR', '平均掲載順位']].concat([cur, prev].map(function (p) {
-      var r = sc_(p, [], 1)[0] || { clicks: 0, impressions: 0, ctr: 0, position: 0 };
-      return [p.startDate + '〜' + p.endDate, r.clicks, r.impressions, r.ctr, r.position];
-    })));
-    add('Search Console 検索キーワード', scTable_(cur, 'query', 30));
-    add('Search Console ページ', scTable_(cur, 'page', 15));
-    add('Search Console 国', scTable_(cur, 'country', 15));
-  } catch (e) { add('Search Console エラー', [[String(e)]]); }
+  // ---- Search Console（GA4とリンク済み。データは2〜3日遅れ）----
+  var SCM = ['organicGoogleSearchClicks', 'organicGoogleSearchImpressions', 'organicGoogleSearchClickThroughRate', 'organicGoogleSearchAveragePosition'];
+  // ※検索キーワードはAPIで取れないため、Search Console画面（またはGoogleからの月次メール）で確認する
+  [['Search Console デバイス別（今月 / 前月）', [cur, prev], ['deviceCategory']],
+   ['Search Console ランディングページ', [cur], ['landingPagePlusQueryString']],
+   ['Search Console 国', [cur], ['country']]].forEach(function (t) {
+    try { add(t[0], ga_(t[1], t[2], SCM, 30)); } catch (e) { add(t[0] + ' エラー', [[String(e).slice(0, 300)]]); }
+  });
 
   var ss = SpreadsheetApp.openById(SHEET_ID);
   var sh = ss.getSheetByName(name) || ss.insertSheet(name, 0);
@@ -95,23 +92,6 @@ function gaRows_(res, dims, mets, multi) {
   (res.rows || []).forEach(function (r) {
     out.push((r.dimensionValues || []).map(function (v) { return v.value; }).concat((r.metricValues || []).map(function (v) { return Number(v.value); })));
   });
-  if (out.length === 1) out.push(['（データなし）']);
-  return out;
-}
-
-function sc_(range, dims, limit) {
-  var url = 'https://www.googleapis.com/webmasters/v3/sites/' + encodeURIComponent(SC_SITE) + '/searchAnalytics/query';
-  var r = UrlFetchApp.fetch(url, {
-    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
-    payload: JSON.stringify({ startDate: range.startDate, endDate: range.endDate, dimensions: dims, rowLimit: limit })
-  });
-  if (r.getResponseCode() !== 200) throw new Error('Search Console ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 300));
-  return JSON.parse(r.getContentText()).rows || [];
-}
-function scTable_(range, dim, limit) {
-  var out = [[dim, 'クリック', '表示回数', 'CTR', '平均掲載順位']];
-  sc_(range, [dim], limit).forEach(function (r) { out.push([r.keys[0], r.clicks, r.impressions, r.ctr, r.position]); });
   if (out.length === 1) out.push(['（データなし）']);
   return out;
 }
