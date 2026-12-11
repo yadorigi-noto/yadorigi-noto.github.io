@@ -175,7 +175,9 @@ BUSINESS = {
     "telephone": "+81-90-5159-4280",
     "address": {"@type": "PostalAddress", "postalCode": "925-0601", "addressRegion": "石川県",
                 "addressLocality": "羽咋市", "streetAddress": "菅池町ヤ2", "addressCountry": "JP"},
-    "hasMap": "https://www.google.com/maps/search/?api=1&query=%E7%9F%B3%E5%B7%9D%E7%9C%8C%E7%BE%BD%E5%92%8B%E5%B8%82%E8%8F%85%E6%B1%A0%E7%94%BA%E3%83%A42",
+    # Googleマップの「古民家やどり木」（Googleビジネスプロフィールの場所）
+    "hasMap": "https://www.google.com/maps?cid=13970270014922728346",
+    "geo": {"@type": "GeoCoordinates", "latitude": 36.8791175, "longitude": 136.8743112},
     "checkinTime": "15:00",
     "checkoutTime": "10:00",
     "priceRange": "1組15,000円〜（2名まで同額）",
@@ -187,7 +189,7 @@ BUSINESS = {
         ("無料Wi-Fi", "無料駐車場（3台）", "エアコン", "ストーブ", "洗濯機・乾燥機（無料）",
          "ユニットバス", "キッチン（家主と共用）", "建物内禁煙")
     ],
-    "sameAs": ["https://www.instagram.com/kominka_yadorigi/"],
+    "sameAs": ["https://www.instagram.com/kominka_yadorigi/", "https://www.google.com/maps?cid=13970270014922728346"],
 }
 
 WEBSITE = {
