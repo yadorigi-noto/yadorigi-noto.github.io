@@ -152,6 +152,131 @@ def ga_tag():
 </script>
 """
 
+
+# ---------------------------------------------------------------
+# 検索エンジン・AI検索向けの構造化データ（JSON-LD）
+# ここの内容は、サイトに書いてある事実だけにしています。
+# 料金・時間・設備を変えたら、ここも合わせて直してください。
+# ---------------------------------------------------------------
+import json as _json
+
+BUSINESS = {
+    "@context": "https://schema.org",
+    "@type": "LodgingBusiness",
+    "@id": f"{SITE_URL}/#lodging",
+    "name": SITE_NAME,
+    "alternateName": ["やどり木", "yadorigi"],
+    "description": ("石川県羽咋市神子原の古民家ゲストハウス。大正時代の伝統的な民家「アズマダチ」を受け継いだ、"
+                    "家主同居型の農村リトリート宿。一日一組限定・最大4名、和室2間（8畳・6畳）と囲炉裏のスペースなど約60㎡。素泊まりのみ。"),
+    "url": f"{SITE_URL}/",
+    "image": [f"{SITE_URL}/assets/img/{n}" for n in
+              ("exterior.jpg", "hero-tanada.jpg", "zashiki.jpg", "room-futon.jpg", "bath.jpg")],
+    "logo": f"{SITE_URL}/assets/img/logo-sumi.png",
+    "telephone": "+81-90-5159-4280",
+    "address": {"@type": "PostalAddress", "postalCode": "925-0601", "addressRegion": "石川県",
+                "addressLocality": "羽咋市", "streetAddress": "菅池町ヤ2", "addressCountry": "JP"},
+    "hasMap": "https://www.google.com/maps/search/?api=1&query=%E7%9F%B3%E5%B7%9D%E7%9C%8C%E7%BE%BD%E5%92%8B%E5%B8%82%E8%8F%85%E6%B1%A0%E7%94%BA%E3%83%A42",
+    "checkinTime": "15:00",
+    "checkoutTime": "10:00",
+    "priceRange": "1組15,000円〜（2名まで同額）",
+    "currenciesAccepted": "JPY",
+    "paymentAccepted": "クレジットカード（Squareの決済ページ）",
+    "petsAllowed": "犬のみ可",
+    "amenityFeature": [
+        {"@type": "LocationFeatureSpecification", "name": n, "value": True} for n in
+        ("無料Wi-Fi", "無料駐車場（3台）", "エアコン", "ストーブ", "洗濯機・乾燥機（無料）",
+         "ユニットバス", "キッチン（家主と共用）", "建物内禁煙")
+    ],
+    "sameAs": ["https://www.instagram.com/kominka_yadorigi/"],
+}
+
+WEBSITE = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": f"{SITE_URL}/#website",
+    "name": SITE_NAME,
+    "alternateName": ["やどり木", "yadorigi"],
+    "url": f"{SITE_URL}/",
+    "inLanguage": "ja",
+    "publisher": {"@id": f"{SITE_URL}/#lodging"},
+}
+
+
+def _ld(obj):
+    txt = _json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{txt}</script>\n'
+
+
+def _plain(fragment):
+    t = re.sub(r"<br\s*/?>", "\n", fragment)
+    t = re.sub(r"</p>\s*<p>", "\n", t)
+    t = re.sub(r"<[^>]+>", "", t)
+    t = html.unescape(t)
+    return "\n".join(line.strip() for line in t.splitlines() if line.strip())
+
+
+def faq_ld(body):
+    """よくある質問ページの <details> から、FAQの構造化データを自動で作ります。"""
+    items = []
+    for q, a in re.findall(r'<details[^>]*>\s*<summary>(.*?)</summary>\s*<div class="a">(.*?)</div>\s*</details>', body, re.S):
+        items.append({"@type": "Question", "name": _plain(q),
+                      "acceptedAnswer": {"@type": "Answer", "text": _plain(a)}})
+    if not items:
+        return ""
+    return _ld({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": items})
+
+
+def breadcrumb_ld(title, url):
+    return _ld({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": SITE_NAME, "item": f"{SITE_URL}/"},
+        {"@type": "ListItem", "position": 2, "name": title, "item": url},
+    ]})
+
+
+def structured_data(name, meta, body, url):
+    if meta.get("noindex") == "1":
+        return ""
+    if name == "index":
+        return _ld(BUSINESS) + _ld(WEBSITE)
+    out = breadcrumb_ld(meta.get("title", ""), url)
+    if name == "faq":
+        out += faq_ld(body)
+    return out
+
+
+# ---------------------------------------------------------------
+# 短いリンク（例：https://yadorigi-noto.com/ig）
+# InstagramやGoogleビジネスプロフィールに貼るためのもの。開くと、
+# 「どこから来たか」の目印（UTM）付きのページへすぐ移ります。
+# 増やすときは1行足して作り直すだけです。
+# ---------------------------------------------------------------
+SHORT_LINKS = {
+    "ig":    "/?utm_source=instagram&utm_medium=social&utm_campaign=profile",
+    "story": "/?utm_source=instagram&utm_medium=social&utm_campaign=story",
+    "book":  "/reserve.html?utm_source=instagram&utm_medium=social&utm_campaign=dm",
+    "gbp":   "/?utm_source=google&utm_medium=organic&utm_campaign=gbp",
+}
+
+
+def short_link_page(target):
+    t = html.escape(target)
+    js = _json.dumps(target)
+    return f"""<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>{SITE_NAME}</title>
+<meta http-equiv="refresh" content="0; url={t}">
+<script>location.replace({js});</script>
+</head>
+<body>
+<p><a href="{t}">{SITE_NAME}のページへ移動します</a></p>
+</body>
+</html>
+"""
+
+
 def page(name, meta, body):
     title = meta.get("title", "")
     full_title = f"{title}｜{SITE_NAME}" if title and name != "index" else f"{SITE_NAME}｜能登の原風景に泊まる 一日一組限定の古民家ゲストハウス"
@@ -176,6 +301,7 @@ def page(name, meta, body):
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{SITE_URL}/assets/img/ogp.jpg">
+<meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F3F0E8">
 <link rel="icon" href="favicon.png" type="image/png">
@@ -184,7 +310,7 @@ def page(name, meta, body):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS_URL.replace('&', '&amp;')}">
 <link rel="stylesheet" href="assets/css/style.css?v={_ver(ROOT_CSS)}">
-{meta.get('head', '')}
+{structured_data(name, meta, body, url)}{meta.get('head', '')}
 </head>
 <body class="{'top' if name == 'index' else 'lower'}">
 <a class="skip-link" href="#main">本文へ移動</a>
@@ -221,6 +347,15 @@ def main():
         encoding="utf-8")
     robots = "User-agent: *\nDisallow: /\n" if PRELAUNCH else f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n"
     (OUT / "robots.txt").write_text(robots, encoding="utf-8")
+    # AI向けの案内（src/llms.txt をそのまま公開）
+    llms = ROOT / "src" / "llms.txt"
+    if llms.exists():
+        (OUT / "llms.txt").write_text(llms.read_text(encoding="utf-8"), encoding="utf-8")
+    # 短いリンク
+    for slug, target in SHORT_LINKS.items():
+        d = OUT / slug
+        d.mkdir(exist_ok=True)
+        (d / "index.html").write_text(short_link_page(target), encoding="utf-8")
     print(f"{len(pages)} pages built")
 
 
