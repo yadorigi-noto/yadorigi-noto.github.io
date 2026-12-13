@@ -36,15 +36,24 @@ def en_url(name):
     return f"{B.SITE_URL}/en/" if name == "index" else f"{B.SITE_URL}/en/{name}.html"
 
 
+def lang_switch(ja, extra=""):
+    """Language switch "JP / EN": English (EN) is current and dark, Japanese (JP) is a lighter link"""
+    cls = "lang-switch" + (" " + extra if extra else "")
+    return (f'<span class="{cls}" role="group" aria-label="Language">'
+            f'<a href="{ja}" lang="ja" hreflang="ja" aria-label="日本語">JP</a>'
+            '<span class="lang-sep" aria-hidden="true">/</span>'
+            '<span class="lang-cur"><span aria-hidden="true">EN</span><span class="sr-only">English (current)</span></span></span>')
+
+
 def header(on_photo, name):
     links = "".join(f'<a href="{h}">{l}</a>' for h, l in NAV)
     ja = "../" + JA_PAIR.get(name, "")
-    switch = f'<a class="lang-switch" href="{ja}" lang="ja" hreflang="ja">日本語</a>'
+    switch = lang_switch(ja)
     cls = "site-header on-photo" if on_photo else "site-header"
     return f"""<header class="{cls}">
   <a class="brand" href="index.html"><span class="brand-ja">Kominka Yadorigi</span><span class="brand-en" lang="ja">古民家やどり木</span></a>
   <nav class="gnav" aria-label="Main">{links}{switch}<a class="gnav-reserve" href="reserve.html">Book</a></nav>
-  <a class="lang-switch sp" href="{ja}" lang="ja" hreflang="ja">日本語</a>
+  {lang_switch(ja, "sp")}
   <button class="menu-btn" type="button" aria-label="Open menu" aria-controls="drawer" aria-expanded="false" data-menu-open>{B.MENU_ICON}</button>
 </header>"""
 
@@ -61,7 +70,7 @@ def drawer(name):
     <a class="btn-reserve" href="reserve.html">Check availability</a>
     <p class="small">One group per night · {PRICE_SHORT}</p>
   </div>
-  <nav aria-label="Main (mobile)">{links}<a href="https://www.instagram.com/kominka_yadorigi/" target="_blank" rel="noopener">Instagram</a><a href="{ja}" lang="ja">日本語</a></nav>
+  <nav aria-label="Main (mobile)">{links}<a href="https://www.instagram.com/kominka_yadorigi/" target="_blank" rel="noopener">Instagram</a>{lang_switch(ja, "drawer-lang")}</nav>
   <div class="drawer-logo"><img src="../assets/img/logo-white.png" alt="" width="300" height="1029" loading="lazy"></div>
 </div>"""
 
