@@ -13,8 +13,10 @@
       if (!list.length) { ul.innerHTML = '<li><span class="news-title">現在お知らせはありません</span></li>'; return; }
       ul.innerHTML = list.map(function (it, i) {
         var id = 'news-' + fmt(it.date).replace(/\./g, '') + '-' + i;
-        var title = full || !it.body ? '<span class="news-title">' + esc(it.title) + '</span>'
-          : '<a class="news-title" href="news.html#' + id + '">' + esc(it.title) + '</a>';
+        // トップ：本文があればお知らせ一覧へ、本文がなくリンクだけならリンク先（詳しいページ）へ
+        var href = it.body ? 'news.html#' + id : it.link;
+        var title = full || !href ? '<span class="news-title">' + esc(it.title) + '</span>'
+          : '<a class="news-title" href="' + esc(href) + '">' + esc(it.title) + '</a>';
         var body = full && it.body ? '<p class="news-body">' + esc(it.body) + '</p>' : '';
         var link = full && it.link ? '<a href="' + esc(it.link) + '" style="font-size:14px">くわしく見る</a>' : '';
         return '<li id="' + id + '"><span class="news-date">' + fmt(it.date) + '</span><div style="display:flex;flex-direction:column;gap:6px">' + title + body + link + '</div></li>';
