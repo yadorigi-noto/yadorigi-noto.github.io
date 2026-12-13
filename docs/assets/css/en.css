@@ -28,8 +28,14 @@ html[lang="en"] .hero h1 { writing-mode: horizontal-tb; top: auto; right: auto; 
 }
 
 /* 言語の切り替え */
-.lang-switch { font-family: var(--font-heading); font-size: 13px; color: inherit; text-decoration: none; border: 1px solid currentColor; padding: 4px 10px; line-height: 1.4; }
-.lang-switch:hover { color: inherit; opacity: .75; }
+/* 「JP / EN」：枠なしの文字だけ。今いる言語を濃く、もう一方は薄いリンク */
+.lang-switch { display: inline-flex; align-items: center; gap: .5em; font-family: var(--font-heading); font-size: 13px; letter-spacing: 0.1em; line-height: 1.6; color: inherit; white-space: nowrap; }
+.lang-switch .lang-cur { font-weight: 600; }
+.lang-switch .lang-sep { opacity: .45; }
+.lang-switch a, .gnav .lang-switch a { color: inherit; text-decoration: none; opacity: .55; }
+.lang-switch a:hover, .gnav .lang-switch a:hover { opacity: 1; }
+.drawer nav .drawer-lang { min-height: 56px; border-bottom: 1px solid #4A4640; color: var(--kinari); font-size: 18px; letter-spacing: 0.14em; }
+.drawer nav .drawer-lang a { min-height: 0; border-bottom: 0; display: inline; font-size: inherit; letter-spacing: inherit; }
 .site-header .lang-switch.sp { margin-left: auto; }
 @media (min-width: 960px) { .site-header .lang-switch.sp { display: none; } }
 
