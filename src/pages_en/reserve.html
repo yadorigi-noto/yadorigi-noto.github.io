@@ -1,0 +1,98 @@
+<!--
+title: Book your stay
+description: Book Kominka Yadorigi direct. Check availability on the calendar and pay by card on Square's secure checkout. One group a night, from ¥15,000 for up to 2 guests.
+sticky: pay
+cta: 0
+scripts: reserve.js
+-->
+<div class="wrap-narrow page-head" style="gap:16px">
+  <p class="label">book</p>
+  <h1 class="h-page">Book your stay</h1>
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <span class="badge badge-aka">One group per night</span>
+    <span class="note">Up to 4 guests · room only</span>
+  </div>
+  <ol class="steps" aria-label="Booking steps">
+    <li class="on">1 Dates &amp; guests</li><li>2 Your details</li><li>3 Payment</li>
+  </ol>
+  <p class="note">Takes about 3 minutes. No account needed. Free cancellation up to 4 days before.</p>
+</div>
+
+<form class="wrap-narrow" data-reserve-form novalidate>
+  <div class="reserve-grid">
+    <div class="stack" style="gap:32px">
+      <section class="stack" style="padding-top:32px;gap:16px" aria-labelledby="h-date">
+        <h2 class="h-item" id="h-date" style="font-family:var(--font-en);font-size:17px">1. Choose your dates</h2>
+        <p class="note" style="margin-top:-8px">Tap your check-in date, then your check-out date.</p>
+        <div class="cal-nav">
+          <button type="button" aria-label="Previous month" data-cal-prev><svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1L1 7l6 6" stroke="#292724" fill="none" stroke-width="1.2"></path></svg></button>
+          <p class="cal-month" data-cal-title aria-live="polite"></p>
+          <button type="button" aria-label="Next month" data-cal-next><svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" stroke="#292724" fill="none" stroke-width="1.2"></path></svg></button>
+        </div>
+        <div class="cal" data-cal role="grid" aria-label="Availability calendar"></div>
+        <div class="cal-legend"><span>○ Available</span><span>× Booked</span><span><i></i> Selected</span></div>
+        <p class="cal-status" data-cal-status aria-live="polite"></p>
+      </section>
+
+      <section class="stack" style="gap:16px" aria-labelledby="h-guests">
+        <h2 class="h-item" id="h-guests" style="font-family:var(--font-en);font-size:17px">2. Number of guests</h2>
+        <div class="counter">
+          <span>Guests</span>
+          <div>
+            <button type="button" aria-label="One fewer guest" data-guests-minus>−</button>
+            <output data-guests-out aria-live="polite">2</output>
+            <button type="button" aria-label="One more guest" data-guests-plus>+</button>
+          </div>
+        </div>
+        <p class="note">Preschool children are free and not counted. Please tell us how many in the requests box.</p>
+      </section>
+
+      <section class="stack" style="gap:16px" aria-labelledby="h-info">
+        <h2 class="h-item" id="h-info" style="font-family:var(--font-en);font-size:17px">3. Your details</h2>
+        <label class="field"><span>Full name<span class="req">Required</span></span><input type="text" name="name" autocomplete="name" required></label>
+        <label class="field"><span>Email<span class="req">Required</span></span><input type="email" name="email" autocomplete="email" required></label>
+        <label class="field"><span>Phone (with country code)<span class="req">Required</span></span><input type="tel" name="phone" autocomplete="tel" placeholder="+44 20 1234 5678" required></label>
+        <label class="field"><span>Home address<span class="req">Required</span></span><input type="text" name="address" autocomplete="street-address" required></label>
+        <label class="field"><span>Estimated arrival time<span class="req">Required</span></span><select name="arrival" required><option value="">Please choose</option><option value="around 3:00 pm">around 3:00 pm</option><option value="around 3:30 pm">around 3:30 pm</option><option value="around 4:00 pm">around 4:00 pm</option><option value="around 4:30 pm">around 4:30 pm</option><option value="around 5:00 pm">around 5:00 pm</option><option value="around 5:30 pm">around 5:30 pm</option><option value="around 6:00 pm">around 6:00 pm</option><option value="around 6:30 pm">around 6:30 pm</option><option value="around 7:00 pm">around 7:00 pm</option><option value="around 7:30 pm">around 7:30 pm</option><option value="around 8:00 pm">around 8:00 pm</option><option value="around 8:30 pm">around 8:30 pm</option><option value="around 9:00 pm">around 9:00 pm</option><option value="after 9:00 pm (please ask)">after 9:00 pm (please ask)</option><option value="not sure yet">not sure yet</option></select><small class="field-note">Check-in from 3 pm, check-out by 10 am.</small></label>
+        <label class="field"><span>Requests (optional)</span><textarea name="note" rows="3"></textarea></label>
+        <label class="hp-field" aria-hidden="true">Leave this field empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+      </section>
+
+      <section class="stack" style="gap:12px" aria-labelledby="h-cancel">
+        <h2 class="h-item" id="h-cancel" style="font-family:var(--font-en);font-size:17px">Cancellation policy</h2>
+        <div class="cancel-table">
+          <span>Up to 4 days before</span><span>Free</span>
+          <span>3 days before</span><span>30%</span>
+          <span>2 days before</span><span>50%</span>
+          <span>The day before</span><span>80%</span>
+          <span>Same day / no-show</span><span>100%</span>
+        </div>
+        <label class="check"><input type="checkbox" name="agree" required><span>I agree to the cancellation policy and the <a href="index.html#good-to-know" target="_blank">house rules</a></span></label>
+      </section>
+    </div>
+
+    <aside class="reserve-side" style="padding-top:32px">
+      <div class="summary" aria-live="polite">
+        <div><span>Check-in</span><span data-sum-in>Not selected</span></div>
+        <div><span>Check-out</span><span data-sum-out>Not selected</span></div>
+        <div><span>Guests</span><span data-sum-guests>2</span></div>
+        <div class="total"><span>Total (tax incl.)</span><strong data-sum-total>—</strong></div>
+        <p class="small" style="line-height:1.7">¥15,000 per group for up to 2 guests, plus ¥7,500 for each extra guest. Sunday to Thursday nights from 4 January to 28 February 2027 (except nights before public holidays) are ¥13,000 per group.</p>
+      </div>
+      <p class="form-msg" data-form-msg role="alert" hidden></p>
+      <button class="btn-reserve pc-only" type="submit" style="min-height:60px">Continue to payment</button>
+      <ul class="assure">
+        <li>Free cancellation up to 4 days before</li>
+        <li>Pay on Square’s secure checkout (your card details are not stored on this site)</li>
+        <li>Your confirmation email arrives within minutes of payment</li>
+      </ul>
+      <p class="note" style="text-align:center">Questions? See the <a href="index.html#faq">FAQ</a> or <a href="index.html#contact">contact us</a>.</p>
+    </aside>
+  </div>
+
+  <div style="height:48px"></div>
+  <div class="sticky-cta sticky-pay" style="margin:0 calc(var(--pad) * -1)">
+    <div class="amount"><span data-bar-label>1 night · 2 guests</span><span data-bar-total>—</span></div>
+    <button class="btn-reserve" type="submit">Continue to payment</button>
+  </div>
+</form>

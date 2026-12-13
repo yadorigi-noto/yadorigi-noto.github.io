@@ -64,11 +64,13 @@ def header(active, on_photo):
     for key, href, label in NAV:
         cur = ' aria-current="page"' if key == active else ""
         links.append(f'<a href="{href}"{cur}>{label}</a>')
+    links.append('<a class="lang-switch" href="en/" lang="en" hreflang="en">English</a>')
     links.append('<a class="gnav-reserve" href="reserve.html">予約する</a>')
     cls = "site-header on-photo" if on_photo else "site-header"
     return f"""<header class="{cls}">
   <a class="brand" href="index.html"><span class="brand-ja">古民家やどり木</span><span class="brand-en">yadorigi</span></a>
   <nav class="gnav" aria-label="メイン">{''.join(links)}</nav>
+  <a class="lang-switch sp" href="en/" lang="en" hreflang="en">EN</a>
   <button class="menu-btn" type="button" aria-label="メニューを開く" aria-controls="drawer" aria-expanded="false" data-menu-open>{MENU_ICON}</button>
 </header>"""
 
@@ -84,7 +86,7 @@ def drawer():
     <a class="btn-reserve" href="reserve.html">空室を見て予約する</a>
     <p class="small">一日一組限定・{PRICE_SHORT}</p>
   </div>
-  <nav aria-label="メイン（スマホ）">{links}<a href="https://www.instagram.com/kominka_yadorigi/" target="_blank" rel="noopener">Instagram</a></nav>
+  <nav aria-label="メイン（スマホ）">{links}<a href="https://www.instagram.com/kominka_yadorigi/" target="_blank" rel="noopener">Instagram</a><a href="en/" lang="en">English</a></nav>
   <div class="drawer-logo"><img src="assets/img/logo-white.png" alt="" width="300" height="1029" loading="lazy"></div>
 </div>"""
 
@@ -279,6 +281,19 @@ def short_link_page(target):
 """
 
 
+# 英語ページ（/en/）と対になるページには hreflang を入れます
+EN_PAIR = {"index": "en/", "reserve": "en/reserve.html"}
+
+
+def hreflang(name):
+    if name not in EN_PAIR:
+        return ""
+    ja = f"{SITE_URL}/" if name == "index" else f"{SITE_URL}/{name}.html"
+    return (f'<link rel="alternate" hreflang="ja" href="{ja}">\n'
+            f'<link rel="alternate" hreflang="en" href="{SITE_URL}/{EN_PAIR[name]}">\n'
+            f'<link rel="alternate" hreflang="x-default" href="{ja}">\n')
+
+
 def page(name, meta, body):
     title = meta.get("title", "")
     full_title = f"{title}｜{SITE_NAME}" if title and name != "index" else f"{SITE_NAME}｜能登の原風景に泊まる 一日一組限定の古民家ゲストハウス"
@@ -312,6 +327,8 @@ def page(name, meta, body):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS_URL.replace('&', '&amp;')}">
 <link rel="stylesheet" href="assets/css/style.css?v={_ver(ROOT_CSS)}">
+<link rel="stylesheet" href="assets/css/en.css?v={_ver(ROOT_CSS.replace('style.css', 'en.css'))}">
+{hreflang(name)}
 {structured_data(name, meta, body, url)}{meta.get('head', '')}
 </head>
 <body class="{'top' if name == 'index' else 'lower'}">
@@ -359,6 +376,9 @@ def main():
         d.mkdir(exist_ok=True)
         (d / "index.html").write_text(short_link_page(target), encoding="utf-8")
     print(f"{len(pages)} pages built")
+    # 英語ページ（/en/）
+    import build_en
+    build_en.main()
 
 
 if __name__ == "__main__":

@@ -26,6 +26,7 @@ var INSTAGRAM_URL = 'https://www.instagram.com/kominka_yadorigi/';
 var HOLD_MINUTES = 30;      // お支払い待ちの間、日にちを押さえておく時間
 var LINK_CLOSE_MINUTES = 24; // この時間がたったら支払い画面を閉じる（押さえが切れる前に。確認は5分ごと）
 var MEMO_LINK_CLOSED = '支払い画面を閉じました';
+var MEMO_EN = '英語ページから'; // 英語ページ（/en/）からの予約の目印。確定メールを英語で送ります
 var MAX_NIGHTS = 14;
 var MIN_LEAD_DAYS = 1;
 var MONTHS_AHEAD = 12;
@@ -120,7 +121,7 @@ function doPost(e) {
   } catch (err) {
     console.error(err);
     notifyOwner_('【やどり木HP】エラーが起きました', String(err && err.stack || err));
-    return json_({ ok: false, error: 'エラーが起きました。お手数ですがお問い合わせからご連絡ください。' });
+    return json_({ ok: false, error: d.lang === 'en' ? 'Something went wrong. Please contact us.' : 'エラーが起きました。お手数ですがお問い合わせからご連絡ください。' });
   }
 }
 
@@ -200,18 +201,20 @@ function eachNight_(inDate, outDate, fn) {
    予約 → Squareのお支払いページを作る
    ================================================================= */
 function reserve_(d) {
+  var en = d.lang === 'en';
+  function E(ja, eng) { return en ? eng : ja; }
   var ci = toDate_(d.checkin), co = toDate_(d.checkout), g = parseInt(d.guests, 10);
   var today = toDate_(ymd_(new Date()));
   var min = addDays_(today, MIN_LEAD_DAYS);
   var max = new Date(today.getFullYear(), today.getMonth() + MONTHS_AHEAD, 0);
-  if (!ci || !co || co <= ci) return { ok: false, error: '日にちをお選びください。' };
+  if (!ci || !co || co <= ci) return { ok: false, error: E('日にちをお選びください。', 'Please choose your dates.') };
   var n = Math.round((co - ci) / 86400000);
-  if (ci < min || co > addDays_(max, 1)) return { ok: false, error: 'この日にちはオンラインで受け付けていません。' };
-  if (n > MAX_NIGHTS) return { ok: false, error: MAX_NIGHTS + '泊までご予約いただけます。' };
-  if (!(g >= 1 && g <= PRICE.maxGuests)) return { ok: false, error: '人数は1〜' + PRICE.maxGuests + '名です。' };
+  if (ci < min || co > addDays_(max, 1)) return { ok: false, error: E('この日にちはオンラインで受け付けていません。', 'These dates cannot be booked online.') };
+  if (n > MAX_NIGHTS) return { ok: false, error: E(MAX_NIGHTS + '泊までご予約いただけます。', 'You can book up to ' + MAX_NIGHTS + ' nights.') };
+  if (!(g >= 1 && g <= PRICE.maxGuests)) return { ok: false, error: E('人数は1〜' + PRICE.maxGuests + '名です。', 'Bookings are for 1 to ' + PRICE.maxGuests + ' guests.') };
   ['name', 'email', 'phone', 'address'].forEach(function (k) { d[k] = String(d[k] || '').trim().slice(0, 200); });
   d.note = String(d.note || '').trim().slice(0, 1000);
-  if (!d.name || !d.phone || !d.address || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return { ok: false, error: 'お客さま情報をご確認ください。' };
+  if (!d.name || !d.phone || !d.address || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return { ok: false, error: E('お客さま情報をご確認ください。', 'Please check your details.') };
 
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -219,13 +222,13 @@ function reserve_(d) {
     CacheService.getScriptCache().remove('ota'); // 最新のOTA予約で確かめ直す
     var booked = {}; bookedNights_().forEach(function (k) { booked[k] = true; });
     var clash = false; eachNight_(ci, co, function (k) { if (booked[k]) clash = true; });
-    if (clash) return { ok: false, code: 'UNAVAILABLE', error: '申し訳ありません。選ばれた日はちょうど埋まってしまいました。別の日をお選びください。' };
+    if (clash) return { ok: false, code: 'UNAVAILABLE', error: E('申し訳ありません。選ばれた日はちょうど埋まってしまいました。別の日をお選びください。', 'Sorry, those dates have just been booked. Please choose other dates.') };
 
     var amount = 0; eachNight_(ci, co, function (k) { amount += nightPrice_(k, g); });
     var id = 'Y' + Utilities.formatDate(new Date(), TZ, 'yyMMdd') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
     var link = squareCreateLink_(id, ymd_(ci), ymd_(co), n, g, amount, d);
     var row = [new Date(), id, STATUS.HOLD, ymd_(ci), ymd_(co), n, g, amount, d.name, d.email, d.phone, d.address, d.note,
-      link.order_id, link.id, link.url, ''];
+      link.order_id, link.id, link.url, en ? MEMO_EN : ''];
     sheet_(SHEET_RESERVE).appendRow(row);
     return { ok: true, url: link.url, id: id };
   } finally {
@@ -249,14 +252,16 @@ function squareFetch_(method, path, body) {
 
 function squareCreateLink_(id, ci, co, n, g, amount, d) {
   var site = prop_('SITE_URL').replace(/\/$/, '');
+  var en = d.lang === 'en';
   var body = {
     idempotency_key: id,
     quick_pay: {
-      name: '古民家やどり木 ご宿泊 ' + ci.replace(/-/g, '/') + '〜' + co.replace(/-/g, '/') + '（' + n + '泊・' + g + '名）',
+      name: en ? 'Kominka Yadorigi stay ' + ci.replace(/-/g, '/') + ' – ' + co.replace(/-/g, '/') + ' (' + n + (n === 1 ? ' night, ' : ' nights, ') + g + (g === 1 ? ' guest)' : ' guests)')
+        : '古民家やどり木 ご宿泊 ' + ci.replace(/-/g, '/') + '〜' + co.replace(/-/g, '/') + '（' + n + '泊・' + g + '名）',
       price_money: { amount: amount, currency: 'JPY' },
       location_id: prop_('SQUARE_LOCATION_ID')
     },
-    checkout_options: { redirect_url: site + '/thanks.html', ask_for_shipping_address: false },
+    checkout_options: { redirect_url: site + (en ? '/en/thanks.html' : '/thanks.html'), ask_for_shipping_address: false },
     pre_populated_data: { buyer_email: d.email },
     payment_note: '予約番号 ' + id
   };
@@ -350,6 +355,7 @@ function appendMemo_(memo, text) { return memo ? memo + ' / ' + text : text; }
 
 function sendConfirmation_(row) {
   var ci = toDate_(row[COL['チェックイン']]), co = toDate_(row[COL['チェックアウト']]);
+  if (String(row[COL['メモ']]).indexOf(MEMO_EN) >= 0) return sendConfirmationEn_(row, ci, co);
   var body = [
     row[COL['お名前']] + ' さま',
     '',
@@ -385,6 +391,50 @@ function sendConfirmation_(row) {
   MailApp.sendEmail({ to: row[COL['メール']], subject: '【古民家やどり木】ご予約が確定しました（' + jpDate_(ci) + '）', body: body, name: '古民家やどり木', replyTo: prop_('OWNER_EMAIL') });
   notifyOwner_('【やどり木】新しい予約 ' + jpDate_(ci) + '〜 ' + row[COL['人数']] + '名 ' + row[COL['お名前']] + 'さま',
     'HPから予約が入り、お支払いも済みました。\n\n' + body +
+    '\n\n電話：' + row[COL['電話']] + '\n住所：' + row[COL['住所']] + '\nご要望：' + (row[COL['ご要望']] || 'なし') +
+    '\n\n★ Airbnb・Booking.com のカレンダーで、この日を「予約不可」にしてください。');
+}
+
+// 英語ページ（/en/）からの予約の確定メール
+function sendConfirmationEn_(row, ci, co) {
+  var site = prop_('SITE_URL').replace(/\/$/, '');
+  var n = Number(row[COL['泊数']]), g = Number(row[COL['人数']]);
+  var body = [
+    'Dear ' + row[COL['お名前']] + ',',
+    '',
+    'Thank you for booking Kominka Yadorigi. We have received your booking and payment.',
+    'We look forward to welcoming you.',
+    '',
+    '- Your booking',
+    'Booking number: ' + row[COL['予約番号']],
+    'Check-in: ' + enDate_(ci) + ', from 3 pm',
+    'Check-out: ' + enDate_(co) + ', by 10 am (' + n + (n === 1 ? ' night)' : ' nights)'),
+    'Guests: ' + g,
+    'Paid: JPY ' + Number(row[COL['金額']]).toLocaleString('en-US') + ' (tax included)',
+    '',
+    '- Address',
+    'Ya-2 Sugaike-machi, Hakui, Ishikawa 925-0601, Japan (free parking for 3 cars)',
+    '〒925-0601 石川県羽咋市菅池町ヤ2',
+    'About 1 hour by car from Kanazawa, and about 20 minutes from Chirihama IC (Noto Satoyama Kaido) or Himi IC (Noetsu Expressway).',
+    'By train: JR Nanao Line to Hakui Station, then about 20 minutes by taxi. We can book a taxi for you if you reply to this email.',
+    'Your host does not speak English, but you can write to us in English. A translation app helps at the house.',
+    'Snow settles here in winter. If you drive, please use winter tyres.',
+    'There are no shops near the house, so please buy food on your way.',
+    'Google Maps: https://maps.app.goo.gl/W4eNiapgGDKyGk4V9',
+    '',
+    '- Cancellation',
+    'Free up to 4 days before. 3 days before: 30%. 2 days before: 50%. The day before: 80%. Same day or no-show: 100%.',
+    'To cancel or change your booking, just reply to this email.',
+    '',
+    'You can see daily life at the house and the seasons on Instagram:',
+    INSTAGRAM_URL,
+    '',
+    'Mai, your host at Kominka Yadorigi',
+    site + '/en/'
+  ].join('\n');
+  MailApp.sendEmail({ to: row[COL['メール']], subject: 'Your stay at Kominka Yadorigi is confirmed (' + enDate_(ci) + ')', body: body, name: 'Kominka Yadorigi', replyTo: prop_('OWNER_EMAIL') });
+  notifyOwner_('【やどり木】新しい予約（英語ページから） ' + jpDate_(ci) + '〜 ' + g + '名 ' + row[COL['お名前']] + 'さま',
+    'HPの英語ページから予約が入り、お支払いも済みました。お客さまには下の英語の確定メールを送りました。\n\n' + body +
     '\n\n電話：' + row[COL['電話']] + '\n住所：' + row[COL['住所']] + '\nご要望：' + (row[COL['ご要望']] || 'なし') +
     '\n\n★ Airbnb・Booking.com のカレンダーで、この日を「予約不可」にしてください。');
 }
@@ -428,13 +478,19 @@ function latestNote_() {
 }
 
 function contact_(d) {
+  var en = d.lang === 'en';
   var name = String(d.name || '').trim().slice(0, 100), email = String(d.email || '').trim().slice(0, 200), msg = String(d.message || '').trim().slice(0, 4000);
-  if (!name || !msg || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: '入力内容をご確認ください。' };
+  if (!name || !msg || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: en ? 'Please check what you entered.' : '入力内容をご確認ください。' };
   var cache = CacheService.getScriptCache();
-  if (cache.get('c:' + email)) return { ok: false, error: '少し時間をおいてから、もう一度お送りください。' };
+  if (cache.get('c:' + email)) return { ok: false, error: en ? 'Please wait a moment before sending again.' : '少し時間をおいてから、もう一度お送りください。' };
   cache.put('c:' + email, '1', 60);
   sheet_(SHEET_CONTACT).appendRow([new Date(), name, email, msg]);
-  MailApp.sendEmail({ to: prop_('OWNER_EMAIL'), subject: '【やどり木HP】お問い合わせ：' + name + 'さま', body: msg + '\n\n―――\n' + name + '\n' + email + '\n（このメールに返信すると、お客さまに届きます）', replyTo: email, name: 'やどり木HP' });
+  MailApp.sendEmail({ to: prop_('OWNER_EMAIL'), subject: '【やどり木HP】お問い合わせ' + (en ? '（英語ページから）' : '') + '：' + name + 'さま', body: msg + '\n\n―――\n' + name + '\n' + email + '\n（このメールに返信すると、お客さまに届きます）', replyTo: email, name: 'やどり木HP' });
+  if (en) {
+    MailApp.sendEmail({ to: email, subject: 'We received your message (Kominka Yadorigi)', name: 'Kominka Yadorigi', replyTo: prop_('OWNER_EMAIL'),
+      body: 'Dear ' + name + ',\n\nThank you for your message. We will usually reply within 2 days.\n\n-- Your message --\n' + msg + '\n\nKominka Yadorigi\n' + prop_('SITE_URL').replace(/\/$/, '') + '/en/\nInstagram: ' + INSTAGRAM_URL });
+    return { ok: true };
+  }
   MailApp.sendEmail({ to: email, subject: '【古民家やどり木】お問い合わせを受け付けました', name: '古民家やどり木', replyTo: prop_('OWNER_EMAIL'),
     body: name + ' さま\n\nお問い合わせありがとうございます。古民家やどり木です。\n原則、当日から2日以内にご返信します。\n\n―― お問い合わせ内容 ――\n' + msg + '\n\n古民家やどり木\n' + prop_('SITE_URL') + '\nInstagram：' + INSTAGRAM_URL });
   return { ok: true };
@@ -480,6 +536,7 @@ function nightPrice_(k, g) { // k = 'YYYY-MM-DD'（その日の夜）
   return base + Math.max(0, g - PRICE.baseGuests) * PRICE.extraPerGuest;
 }
 function addDays_(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function enDate_(d) { return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()] + ', ' + d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()] + ' ' + d.getFullYear(); }
 function jpDate_(d) { return (d.getMonth() + 1) + '月' + d.getDate() + '日（' + '日月火水木金土'.charAt(d.getDay()) + '）'; }
 function notifyOwner_(subject, body) { var to = prop_('OWNER_EMAIL'); if (to) MailApp.sendEmail({ to: to, subject: subject, body: body, name: 'やどり木HP' }); }
 
