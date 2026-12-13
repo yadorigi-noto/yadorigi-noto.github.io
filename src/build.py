@@ -64,13 +64,13 @@ def header(active, on_photo):
     for key, href, label in NAV:
         cur = ' aria-current="page"' if key == active else ""
         links.append(f'<a href="{href}"{cur}>{label}</a>')
-    links.append('<a class="lang-switch" href="en/" lang="en" hreflang="en">English</a>')
+    links.append('<a class="lang-switch" href="en/" lang="en" hreflang="en" aria-label="English">EN</a>')
     links.append('<a class="gnav-reserve" href="reserve.html">予約する</a>')
     cls = "site-header on-photo" if on_photo else "site-header"
     return f"""<header class="{cls}">
   <a class="brand" href="index.html"><span class="brand-ja">古民家やどり木</span><span class="brand-en">yadorigi</span></a>
   <nav class="gnav" aria-label="メイン">{''.join(links)}</nav>
-  <a class="lang-switch sp" href="en/" lang="en" hreflang="en">EN</a>
+  <a class="lang-switch sp" href="en/" lang="en" hreflang="en" aria-label="English">EN</a>
   <button class="menu-btn" type="button" aria-label="メニューを開く" aria-controls="drawer" aria-expanded="false" data-menu-open>{MENU_ICON}</button>
 </header>"""
 
@@ -86,7 +86,7 @@ def drawer():
     <a class="btn-reserve" href="reserve.html">空室を見て予約する</a>
     <p class="small">一日一組限定・{PRICE_SHORT}</p>
   </div>
-  <nav aria-label="メイン（スマホ）">{links}<a href="https://www.instagram.com/kominka_yadorigi/" target="_blank" rel="noopener">Instagram</a><a href="en/" lang="en">English</a></nav>
+  <nav aria-label="メイン（スマホ）">{links}<a href="https://www.instagram.com/kominka_yadorigi/" target="_blank" rel="noopener">Instagram</a><a href="en/" lang="en" hreflang="en" aria-label="English">EN</a></nav>
   <div class="drawer-logo"><img src="assets/img/logo-white.png" alt="" width="300" height="1029" loading="lazy"></div>
 </div>"""
 
