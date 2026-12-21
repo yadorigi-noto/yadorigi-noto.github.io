@@ -40,7 +40,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;family=Zen+Old+Mincho:wght@500;600;700&amp;family=Open+Sans:wght@300;400;600&amp;display=swap">
-<link rel="stylesheet" href="../assets/css/style.css?v=26b2e524">
+<link rel="stylesheet" href="../assets/css/style.css?v=ab8dbaa4">
 <link rel="stylesheet" href="../assets/css/en.css?v=af181abb">
 </head>
 <body class="lower">
@@ -64,23 +64,24 @@
   <div class="drawer-logo"><img src="../assets/img/logo-white.png" alt="" width="300" height="1029" loading="lazy"></div>
 </div>
 <main id="main">
-<div class="wrap-narrow page-head" style="gap:16px">
+<div class="wrap-narrow page-head reserve-head" style="gap:16px">
   <p class="label">book</p>
   <h1 class="h-page">Book your stay</h1>
-  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+  <div class="reserve-badges" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
     <span class="badge badge-aka">One group per night</span>
     <span class="note">Up to 4 guests · room only</span>
   </div>
+  <p class="reserve-price"><strong data-from-price>from ¥13,000</strong><span>per night, up to 2 guests</span></p>
   <ol class="steps" aria-label="Booking steps">
     <li class="on">1 Dates &amp; guests</li><li>2 Your details</li><li>3 Payment</li>
   </ol>
-  <p class="note">Takes about 3 minutes. No account needed. Free cancellation up to 4 days before.</p>
+  <p class="note pc-block">Takes about 3 minutes. No account needed. Free cancellation up to 4 days before.</p>
 </div>
 
 <form class="wrap-narrow" data-reserve-form novalidate>
   <div class="reserve-grid">
     <div class="stack" style="gap:32px">
-      <section class="stack" style="padding-top:32px;gap:16px" aria-labelledby="h-date">
+      <section class="stack reserve-date" style="padding-top:32px;gap:16px" aria-labelledby="h-date">
         <h2 class="h-item" id="h-date" style="font-family:var(--font-en);font-size:17px">1. Choose your dates</h2>
         <p class="note" style="margin-top:-8px">Tap your check-in date, then your check-out date.</p>
         <div class="cal-nav">
@@ -91,6 +92,7 @@
         <div class="cal" data-cal role="grid" aria-label="Availability calendar"></div>
         <div class="cal-legend"><span>○ Available</span><span>× Booked</span><span><i></i> Selected</span></div>
         <p class="cal-status" data-cal-status aria-live="polite"></p>
+        <p class="note sp-block">Takes about 3 minutes. No account needed. Free cancellation up to 4 days before.</p>
       </section>
 
       <section class="stack" style="gap:16px" aria-labelledby="h-guests">
@@ -170,6 +172,6 @@
 </footer>
 <script src="../assets/js/config.js?v=7a7decc5"></script>
 <script src="../assets/js/main.js?v=d5f20802"></script>
-<script src="../assets/js/reserve.js?v=5408005f"></script>
+<script src="../assets/js/reserve.js?v=831ee72c"></script>
 </body>
 </html>

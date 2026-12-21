@@ -6,23 +6,24 @@ sticky: pay
 cta: 0
 scripts: reserve.js
 -->
-<div class="wrap-narrow page-head" style="gap:16px">
+<div class="wrap-narrow page-head reserve-head" style="gap:16px">
   <p class="label">reserve</p>
   <h1 class="h-page">ご予約</h1>
-  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+  <div class="reserve-badges" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
     <span class="badge badge-aka">一日一組限定</span>
     <span class="note">最大4名・素泊まり</span>
   </div>
+  <p class="reserve-price"><strong data-from-price>13,000円〜</strong><span>1泊1組（2名まで同額）</span></p>
   <ol class="steps" aria-label="予約の流れ">
     <li class="on">1 日にち・人数</li><li>2 お客さま情報</li><li>3 お支払い</li>
   </ol>
-  <p class="note">入力は3分ほど。会員登録は不要です。4日前までキャンセル無料。</p>
+  <p class="note pc-block">入力は3分ほど。会員登録は不要です。4日前までキャンセル無料。</p>
 </div>
 
 <form class="wrap-narrow" data-reserve-form novalidate>
   <div class="reserve-grid">
     <div class="stack" style="gap:32px">
-      <section class="stack" style="padding-top:32px;gap:16px" aria-labelledby="h-date">
+      <section class="stack reserve-date" style="padding-top:32px;gap:16px" aria-labelledby="h-date">
         <h2 class="h-item" id="h-date" style="font-family:var(--font-body);font-size:16px">1. 日にちを選ぶ</h2>
         <p class="note" style="margin-top:-8px">チェックインの日、チェックアウトの日の順に押してください。</p>
         <div class="cal-nav">
@@ -33,6 +34,7 @@ scripts: reserve.js
         <div class="cal" data-cal role="grid" aria-label="空室カレンダー"></div>
         <div class="cal-legend"><span>○ 空室</span><span>× 満室</span><span><i></i> 選択中</span></div>
         <p class="cal-status" data-cal-status aria-live="polite"></p>
+        <p class="note sp-block">入力は3分ほど。会員登録は不要です。4日前までキャンセル無料。</p>
       </section>
 
       <section class="stack" style="gap:16px" aria-labelledby="h-guests">

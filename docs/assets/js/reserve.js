@@ -81,9 +81,13 @@
     nextBtn.disabled = new Date(y, m + 1, 1) > maxDate;
     var html = WEEK.map(function (w, i) { return '<span class="wd' + (i === 0 ? ' sun' : '') + '" role="columnheader">' + w + '</span>'; }).join('');
     var first = new Date(y, m, 1).getDay(), last = new Date(y, m + 1, 0).getDate();
-    for (var i = 0; i < first; i++) html += '<span class="day empty" aria-hidden="true"></span>';
+    // 今月の、もう過ぎた週（予約できない日だけの週）は出さない。スマホで空いている日がすぐ目に入るように
+    var skip = 0;
+    while (skip + 7 - first <= last && new Date(y, m, skip + 7 - first) < minDate) skip += 7;
+    var startDay = skip ? skip - first + 1 : 1;
+    if (!skip) for (var i = 0; i < first; i++) html += '<span class="day empty" aria-hidden="true"></span>';
     var ready = state.loaded && !state.loadError && api && api.enabled();
-    for (var d = 1; d <= last; d++) {
+    for (var d = startDay; d <= last; d++) {
       var dt = new Date(y, m, d), k = key(dt), cls = 'day', mark = '', label = jp(dt), clickable = false;
       var past = dt < minDate || dt > maxDate;
       var full = !!state.booked[k];
@@ -130,6 +134,19 @@
   minus.addEventListener('click', function () { state.guests = Math.max(1, state.guests - 1); summary(); });
   plus.addEventListener('click', function () { state.guests = Math.min(P.maxGuests, state.guests + 1); summary(); });
 
+  /* いちばん安い1泊料金（これから先の期間限定料金も含む）。ページ上部の「〜円〜」と下のバーに使う */
+  function fromPrice(g) {
+    var low = perNight(g), from = key(minDate);
+    (P.special || []).forEach(function (r) {
+      if (r.to < from) return;
+      var extra = r.extraPerGuest != null ? r.extraPerGuest : P.extraPerGuest;
+      low = Math.min(low, r.base + Math.max(0, g - P.baseGuests) * extra);
+    });
+    return low;
+  }
+  var fromEl = document.querySelector('[data-from-price]');
+  if (fromEl) fromEl.textContent = EN ? 'from ' + yen(fromPrice(P.baseGuests)) : yen(fromPrice(P.baseGuests)) + '〜';
+
   function summary() {
     var g = state.guests, n = state.checkin && state.checkout ? nights(state.checkin, state.checkout) : 0;
     out.textContent = EN ? g : g + '名'; minus.disabled = g <= 1; plus.disabled = g >= P.maxGuests;
@@ -139,7 +156,7 @@
     var total = n ? stayTotal(g, state.checkin, state.checkout) : 0;
     $('[data-sum-total]').textContent = n ? yen(total) : '—';
     $('[data-bar-label]').textContent = EN ? nightsTxt(n || 1) + ' · ' + guestsTxt(g) : (n || 1) + '泊・' + g + '名';
-    $('[data-bar-total]').textContent = n ? yen(total) : (EN ? 'from ' + yen(perNight(g)) : yen(perNight(g)) + '〜');
+    $('[data-bar-total]').textContent = n ? yen(total) : (EN ? 'from ' + yen(fromPrice(g)) : yen(fromPrice(g)) + '〜');
   }
 
   /* ---------- 送信 → Squareへ ---------- */

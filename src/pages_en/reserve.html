@@ -5,23 +5,24 @@ sticky: pay
 cta: 0
 scripts: reserve.js
 -->
-<div class="wrap-narrow page-head" style="gap:16px">
+<div class="wrap-narrow page-head reserve-head" style="gap:16px">
   <p class="label">book</p>
   <h1 class="h-page">Book your stay</h1>
-  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+  <div class="reserve-badges" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
     <span class="badge badge-aka">One group per night</span>
     <span class="note">Up to 4 guests · room only</span>
   </div>
+  <p class="reserve-price"><strong data-from-price>from ¥13,000</strong><span>per night, up to 2 guests</span></p>
   <ol class="steps" aria-label="Booking steps">
     <li class="on">1 Dates &amp; guests</li><li>2 Your details</li><li>3 Payment</li>
   </ol>
-  <p class="note">Takes about 3 minutes. No account needed. Free cancellation up to 4 days before.</p>
+  <p class="note pc-block">Takes about 3 minutes. No account needed. Free cancellation up to 4 days before.</p>
 </div>
 
 <form class="wrap-narrow" data-reserve-form novalidate>
   <div class="reserve-grid">
     <div class="stack" style="gap:32px">
-      <section class="stack" style="padding-top:32px;gap:16px" aria-labelledby="h-date">
+      <section class="stack reserve-date" style="padding-top:32px;gap:16px" aria-labelledby="h-date">
         <h2 class="h-item" id="h-date" style="font-family:var(--font-en);font-size:17px">1. Choose your dates</h2>
         <p class="note" style="margin-top:-8px">Tap your check-in date, then your check-out date.</p>
         <div class="cal-nav">
@@ -32,6 +33,7 @@ scripts: reserve.js
         <div class="cal" data-cal role="grid" aria-label="Availability calendar"></div>
         <div class="cal-legend"><span>○ Available</span><span>× Booked</span><span><i></i> Selected</span></div>
         <p class="cal-status" data-cal-status aria-live="polite"></p>
+        <p class="note sp-block">Takes about 3 minutes. No account needed. Free cancellation up to 4 days before.</p>
       </section>
 
       <section class="stack" style="gap:16px" aria-labelledby="h-guests">

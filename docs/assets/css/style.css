@@ -490,3 +490,24 @@ h1, h2, h3 { word-break: auto-phrase; }
   .hero-price a { display: none; }
 }
 .field-note{font-size:12px;color:var(--note);line-height:1.6}
+
+/* ---------- 予約ページ：スマホで開いてすぐ料金と空き日が見えるように（2026-12-21） ---------- */
+.reserve-price { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; line-height: 1.5; }
+.reserve-price strong { font-size: 20px; font-weight: 500; color: var(--aka); }
+.reserve-price span { font-size: 12px; color: var(--note); }
+@media (min-width: 960px) { .reserve-price strong { font-size: 22px; } .reserve-price span { font-size: 13px; } .sp-block { display: none !important; } }
+@media (max-width: 959px) {
+  .pc-block { display: none !important; }
+  .reserve-head { padding-top: 20px; gap: 10px !important; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 14px; }
+  .reserve-head > .label, .reserve-head > .reserve-price, .reserve-head > .steps { grid-column: 1 / -1; }
+  html[lang^="en"] .reserve-head > .reserve-badges { grid-column: 1 / -1; }
+  .reserve-head .h-page { font-size: 26px; line-height: 1.3; }
+  .reserve-head .reserve-badges { gap: 8px !important; }
+  .reserve-head .badge { padding: 3px 8px; font-size: 12px; }
+  .reserve-head .steps { margin-top: 0; }
+  .reserve-head .steps li { padding: 6px 2px; }
+  .reserve-date { padding-top: 18px !important; gap: 10px !important; }
+  .reserve-date .note { margin-top: 0 !important; font-size: 12px; line-height: 1.6; }
+  .reserve-date .cal-nav button { width: 40px; height: 40px; }
+  .reserve-date .day { height: 42px; }
+}
