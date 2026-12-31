@@ -17,10 +17,12 @@
 
 var TZ = 'Asia/Tokyo';
 var PRICE = { base: 15000, baseGuests: 2, extraPerGuest: 7500, maxGuests: 4 };
-// 期間限定の料金（その日の「夜」で判定）。days: 0=日〜6=土。except: 祝日の前の夜など、通常料金にする日
+// 期間限定の料金（その日の「夜」で判定）。days: 0=日〜6=土。except: 祝日の前の夜など、通常料金にする日。extraPerGuest: その期間の3名目からの1名料金
 // 変えるときは docs/assets/js/config.js の PRICE.special も同じにする
 var PRICE_SPECIAL = [
-  { from: '2027-01-04', to: '2027-02-28', days: [0, 1, 2, 3, 4], except: ['2027-01-10', '2027-02-10', '2027-02-22'], base: 13000 }
+  { from: '2027-01-04', to: '2027-02-28', days: [0, 1, 2, 3, 4], except: ['2027-01-10', '2027-02-10', '2027-02-22'], base: 13000 },
+  // SSTR2027（日程は仮。発表されたら直す）：Booking.com・Airbnbの24,000円（2名）・1人7,500円より1割安く
+  { from: '2027-05-22', to: '2027-05-30', days: [0, 1, 2, 3, 4, 5, 6], base: 21600, extraPerGuest: 6750 }
 ];
 var INSTAGRAM_URL = 'https://www.instagram.com/kominka_yadorigi/';
 var HOLD_MINUTES = 30;      // お支払い待ちの間、日にちを押さえておく時間
@@ -529,11 +531,14 @@ function ymd_(v) {
 }
 function toDate_(v) { var k = ymd_(v); if (!k) return null; var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
 function nightPrice_(k, g) { // k = 'YYYY-MM-DD'（その日の夜）
-  var base = PRICE.base, dow = toDate_(k).getDay();
+  var base = PRICE.base, extra = PRICE.extraPerGuest, dow = toDate_(k).getDay();
   PRICE_SPECIAL.forEach(function (r) {
-    if (k >= r.from && k <= r.to && r.days.indexOf(dow) >= 0 && (r.except || []).indexOf(k) < 0) base = r.base;
+    if (k >= r.from && k <= r.to && r.days.indexOf(dow) >= 0 && (r.except || []).indexOf(k) < 0) {
+      base = r.base;
+      if (r.extraPerGuest != null) extra = r.extraPerGuest;
+    }
   });
-  return base + Math.max(0, g - PRICE.baseGuests) * PRICE.extraPerGuest;
+  return base + Math.max(0, g - PRICE.baseGuests) * extra;
 }
 function addDays_(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
 function enDate_(d) { return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()] + ', ' + d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()] + ' ' + d.getFullYear(); }

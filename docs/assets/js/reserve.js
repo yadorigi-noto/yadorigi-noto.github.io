@@ -39,14 +39,17 @@
   function guestsTxt(g) { return EN ? g + (g === 1 ? ' guest' : ' guests') : g + '名'; }
   function nightsTxt(n) { return EN ? n + (n === 1 ? ' night' : ' nights') : n + '泊'; }
   function perNight(g, d) {
-    var base = P.base;
+    var base = P.base, extra = P.extraPerGuest;
     if (d) {
       var k = key(d), dow = d.getDay();
       (P.special || []).forEach(function (r) {
-        if (k >= r.from && k <= r.to && r.days.indexOf(dow) >= 0 && (r.except || []).indexOf(k) < 0) base = r.base;
+        if (k >= r.from && k <= r.to && r.days.indexOf(dow) >= 0 && (r.except || []).indexOf(k) < 0) {
+          base = r.base;
+          if (r.extraPerGuest != null) extra = r.extraPerGuest;
+        }
       });
     }
-    return base + Math.max(0, g - P.baseGuests) * P.extraPerGuest;
+    return base + Math.max(0, g - P.baseGuests) * extra;
   }
   function stayTotal(g, a, b) { var t = 0; for (var d = new Date(a); d < b; d = addDays(d, 1)) t += perNight(g, d); return t; }
   function rangeFree(a, b) { for (var d = new Date(a); d < b; d = addDays(d, 1)) if (state.booked[key(d)]) return false; return true; }
