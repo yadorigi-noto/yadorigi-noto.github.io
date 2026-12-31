@@ -20,7 +20,7 @@ var PRICE = { base: 15000, baseGuests: 2, extraPerGuest: 7500, maxGuests: 4 };
 // 期間限定の料金（その日の「夜」で判定）。days: 0=日〜6=土。except: 祝日の前の夜など、通常料金にする日。extraPerGuest: その期間の3名目からの1名料金
 // 変えるときは docs/assets/js/config.js の PRICE.special も同じにする
 var PRICE_SPECIAL = [
-  { from: '2027-01-04', to: '2027-02-28', days: [0, 1, 2, 3, 4], except: ['2027-01-10', '2027-02-10', '2027-02-22'], base: 13000 },
+  { from: '2027-01-04', to: '2027-02-28', days: [1, 2, 3, 4], except: ['2027-02-10', '2027-02-22'], base: 13000 },
   // SSTR2027（日程は仮。発表されたら直す）：Booking.com・Airbnbの24,000円（2名）・1人7,500円より1割安く
   { from: '2027-05-22', to: '2027-05-30', days: [0, 1, 2, 3, 4, 5, 6], base: 21600, extraPerGuest: 6750 }
 ];
