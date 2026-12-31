@@ -22,7 +22,13 @@ var PRICE = { base: 15000, baseGuests: 2, extraPerGuest: 7500, maxGuests: 4 };
 var PRICE_SPECIAL = [
   { from: '2027-01-04', to: '2027-02-28', days: [1, 2, 3, 4], except: ['2027-02-10', '2027-02-22'], base: 13000 },
   // SSTR2027（日程は仮。発表されたら直す）：Booking.com・Airbnbの24,000円（2名）・1人7,500円より1割安く
-  { from: '2027-05-22', to: '2027-05-30', days: [0, 1, 2, 3, 4, 5, 6], base: 21600, extraPerGuest: 6750 }
+  { from: '2027-05-22', to: '2027-05-30', days: [0, 1, 2, 3, 4, 5, 6], base: 21600, extraPerGuest: 6750 },
+  // SSTRの平日（5/23〜27泊）：3サイトとも1人10,000円（perPerson: 1名ごとの料金。1名から人数分）
+  { from: '2027-05-23', to: '2027-05-27', days: [0, 1, 2, 3, 4, 5, 6], perPerson: 10000 },
+  // ハイシーズン（GW・夏・10月末の特別SSTR）：SSTRと同じ。Booking.com・Airbnbの24,000円（2名）より1割安く
+  { from: '2027-04-29', to: '2027-05-04', days: [0, 1, 2, 3, 4, 5, 6], base: 21600, extraPerGuest: 6750 },
+  { from: '2027-07-31', to: '2027-08-15', days: [0, 1, 2, 3, 4, 5, 6], base: 21600, extraPerGuest: 6750 },
+  { from: '2027-10-29', to: '2027-10-30', days: [0, 1, 2, 3, 4, 5, 6], base: 21600, extraPerGuest: 6750 }
 ];
 var INSTAGRAM_URL = 'https://www.instagram.com/kominka_yadorigi/';
 var HOLD_MINUTES = 30;      // お支払い待ちの間、日にちを押さえておく時間
@@ -531,13 +537,15 @@ function ymd_(v) {
 }
 function toDate_(v) { var k = ymd_(v); if (!k) return null; var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
 function nightPrice_(k, g) { // k = 'YYYY-MM-DD'（その日の夜）
-  var base = PRICE.base, extra = PRICE.extraPerGuest, dow = toDate_(k).getDay();
+  var base = PRICE.base, extra = PRICE.extraPerGuest, pp = null, dow = toDate_(k).getDay();
   PRICE_SPECIAL.forEach(function (r) {
     if (k >= r.from && k <= r.to && r.days.indexOf(dow) >= 0 && (r.except || []).indexOf(k) < 0) {
-      base = r.base;
+      if (r.perPerson != null) { pp = r.perPerson; return; }
+      pp = null; base = r.base;
       if (r.extraPerGuest != null) extra = r.extraPerGuest;
     }
   });
+  if (pp != null) return pp * g;
   return base + Math.max(0, g - PRICE.baseGuests) * extra;
 }
 function addDays_(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
