@@ -384,8 +384,6 @@ body.menu-open { overflow: hidden; }
   cursor: pointer; padding: 0;
 }
 .day small { font-family: var(--font-body); font-size: 10px; line-height: 1; }
-.day.deal small, .cal-legend .deal-key { color: var(--aka); }
-.day.deal small { font-weight: 500; }
 .day.in small, .day.out small { color: inherit; }
 .day.empty { border: none; cursor: default; }
 .day.past { border: none; color: #A39C90; cursor: default; }

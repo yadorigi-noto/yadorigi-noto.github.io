@@ -94,7 +94,7 @@
       var dt = new Date(y, m, d), k = key(dt), cls = 'day', mark = '', label = jp(dt), clickable = false;
       var past = dt < minDate || dt > maxDate;
       var full = !!state.booked[k];
-      var pn = perNight(state.guests, dt), deal = pn < perNight(state.guests), price = pn.toLocaleString('en-US');
+      var pn = perNight(state.guests, dt), price = pn.toLocaleString('en-US');
       var isIn = state.checkin && +dt === +state.checkin, isOut = state.checkout && +dt === +state.checkout;
       var between = state.checkin && state.checkout && dt > state.checkin && dt < state.checkout;
       // チェックインを選んだあとは、満室の日でも「チェックアウト日」としてなら選べる
@@ -102,10 +102,10 @@
       if (past) { cls += ' past'; }
       else if (isIn) { cls += ' in'; mark = 'IN'; clickable = true; label += t(' チェックイン', ' check-in'); }
       else if (isOut) { cls += ' out'; mark = 'OUT'; clickable = true; label += t(' チェックアウト', ' check-out'); }
-      else if (between) { cls += ' between' + (deal ? ' deal' : ''); mark = price; clickable = true; label += ' ' + yen(pn); }
+      else if (between) { cls += ' between'; mark = price; clickable = true; label += ' ' + yen(pn); }
       else if (full && !canBeOut) { cls += ' full'; mark = '×'; label += t(' 満室', ' booked'); }
       else if (full) { mark = ''; clickable = ready; label += t(' チェックアウトのみ可', ' check-out only'); }
-      else { mark = ready ? price : ''; clickable = ready; if (ready && deal) cls += ' deal'; label += t(' 空室 ', ' available, ') + yen(pn); }
+      else { mark = ready ? price : ''; clickable = ready; label += t(' 空室 ', ' available, ') + yen(pn); }
       html += '<button type="button" class="' + cls + '" data-date="' + k + '"' + (clickable ? '' : ' disabled') +
         ' aria-label="' + label + '"' + (isIn || isOut ? ' aria-pressed="true"' : '') + '>' + d + '<small>' + mark + '</small></button>';
     }
@@ -139,19 +139,6 @@
   minus.addEventListener('click', function () { state.guests = Math.max(1, state.guests - 1); render(); });
   plus.addEventListener('click', function () { state.guests = Math.min(P.maxGuests, state.guests + 1); render(); });
 
-  /* いちばん安い1泊料金（これから先の期間限定料金も含む）。ページ上部の「〜円〜」と下のバーに使う */
-  function fromPrice(g) {
-    var low = perNight(g), from = key(minDate);
-    (P.special || []).forEach(function (r) {
-      if (r.to < from) return;
-      var extra = r.extraPerGuest != null ? r.extraPerGuest : P.extraPerGuest;
-      low = Math.min(low, r.base + Math.max(0, g - P.baseGuests) * extra);
-    });
-    return low;
-  }
-  var fromEl = document.querySelector('[data-from-price]');
-  if (fromEl) fromEl.textContent = EN ? 'from ' + yen(fromPrice(P.baseGuests)) : yen(fromPrice(P.baseGuests)) + '〜';
-
   var priceNote = document.querySelector('[data-cal-price-note]');
   function summary() {
     var g = state.guests, n = state.checkin && state.checkout ? nights(state.checkin, state.checkout) : 0;
@@ -163,8 +150,9 @@
     $('[data-sum-guests]').textContent = guestsTxt(g);
     var total = n ? stayTotal(g, state.checkin, state.checkout) : 0;
     $('[data-sum-total]').textContent = n ? yen(total) : '—';
-    $('[data-bar-label]').textContent = EN ? nightsTxt(n || 1) + ' · ' + guestsTxt(g) : (n || 1) + '泊・' + g + '名';
-    $('[data-bar-total]').textContent = n ? yen(total) : (EN ? 'from ' + yen(fromPrice(g)) : yen(fromPrice(g)) + '〜');
+    // 日にちを選ぶまでは金額を出さない（各日の料金はカレンダーに出ている）
+    $('[data-bar-label]').textContent = n ? (EN ? nightsTxt(n) + ' · ' + guestsTxt(g) : n + '泊・' + g + '名') : t('合計（税込）', 'Total');
+    $('[data-bar-total]').textContent = n ? yen(total) : '—';
   }
 
   /* ---------- 送信 → Squareへ ---------- */
