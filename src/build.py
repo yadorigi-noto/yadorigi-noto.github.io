@@ -291,7 +291,7 @@ def short_link_page(target):
 
 
 # 英語ページ（/en/）と対になるページには hreflang を入れます
-EN_PAIR = {"index": "en/", "reserve": "en/reserve.html"}
+EN_PAIR = {"index": "en/", "reserve": "en/reserve.html", "himi": "en/himi.html"}
 
 
 def hreflang(name):

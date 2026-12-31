@@ -25,7 +25,7 @@ NAV = [
     ("index.html#contact", "Contact"),
 ]
 # 日本語ページとの対応（言語の切り替えリンクと hreflang に使います）
-JA_PAIR = {"index": "", "reserve": "reserve.html", "thanks": "thanks.html"}
+JA_PAIR = {"index": "", "reserve": "reserve.html", "thanks": "thanks.html", "himi": "himi.html"}
 
 
 def ja_url(name):
