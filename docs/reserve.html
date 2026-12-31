@@ -36,7 +36,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;family=Zen+Old+Mincho:wght@500;600;700&amp;family=Open+Sans:wght@300;400&amp;display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=ab8dbaa4">
+<link rel="stylesheet" href="assets/css/style.css?v=923fef99">
 <link rel="stylesheet" href="assets/css/en.css?v=af181abb">
 <link rel="alternate" hreflang="ja" href="https://yadorigi-noto.com/reserve.html">
 <link rel="alternate" hreflang="en" href="https://yadorigi-noto.com/en/reserve.html">
@@ -93,7 +93,7 @@
           <button type="button" aria-label="次の月" data-cal-next><svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" stroke="#292724" fill="none" stroke-width="1.2"></path></svg></button>
         </div>
         <div class="cal" data-cal role="grid" aria-label="空室カレンダー"></div>
-        <div class="cal-legend"><span>○ 空室</span><span>× 満室</span><span><i></i> 選択中</span></div>
+        <div class="cal-legend"><span data-cal-price-note>数字は1泊の料金（円・2名まで）</span><span class="deal-key">赤い数字はお得な日</span><span>× 満室</span><span><i></i> 選択中</span></div>
         <p class="cal-status" data-cal-status aria-live="polite"></p>
         <p class="note sp-block">入力は3分ほど。会員登録は不要です。4日前までキャンセル無料。</p>
       </section>
@@ -141,7 +141,7 @@
         <div><span>チェックアウト</span><span data-sum-out>未選択</span></div>
         <div><span>人数</span><span data-sum-guests>2名</span></div>
         <div class="total"><span>合計（税込）</span><strong data-sum-total>—</strong></div>
-        <p class="small" style="line-height:1.8">基本は1組15,000円（2名まで同額）、3名目から1名7,500円です。季節変動あり：2027年1月4日〜2月28日の月〜木曜のお泊まり（祝日の前日を除く）は1組13,000円、2027年5月22日〜30日のお泊まりは1組21,600円・3名目から1名6,750円です。合計は選んだ日にちで計算されます。</p>
+        <p class="small" style="line-height:1.8">基本は1組15,000円（2名まで同額）、3名目から1名7,500円です。日によって料金が変わります。カレンダーの数字でご確認ください。</p>
       </div>
       <p class="form-msg" data-form-msg role="alert" hidden></p>
       <button class="btn-reserve pc-only" type="submit" style="min-height:60px">お支払いへ進む</button>
@@ -175,6 +175,6 @@
 </footer>
 <script src="assets/js/config.js?v=dd809b51"></script>
 <script src="assets/js/main.js?v=d5f20802"></script>
-<script src="assets/js/reserve.js?v=9e800f73"></script>
+<script src="assets/js/reserve.js?v=cfbb6eb2"></script>
 </body>
 </html>

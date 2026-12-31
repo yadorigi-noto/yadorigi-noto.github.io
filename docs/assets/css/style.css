@@ -384,6 +384,9 @@ body.menu-open { overflow: hidden; }
   cursor: pointer; padding: 0;
 }
 .day small { font-family: var(--font-body); font-size: 10px; line-height: 1; }
+.day.deal small, .cal-legend .deal-key { color: var(--aka); }
+.day.deal small { font-weight: 500; }
+.day.in small, .day.out small { color: inherit; }
 .day.empty { border: none; cursor: default; }
 .day.past { border: none; color: #A39C90; cursor: default; }
 .day.full { background: var(--tile); border-color: var(--tile); color: #6E685E; cursor: default; }
@@ -509,5 +512,6 @@ h1, h2, h3 { word-break: auto-phrase; }
   .reserve-date { padding-top: 18px !important; gap: 10px !important; }
   .reserve-date .note { margin-top: 0 !important; font-size: 12px; line-height: 1.6; }
   .reserve-date .cal-nav button { width: 40px; height: 40px; }
-  .reserve-date .day { height: 42px; }
+  .reserve-date .day { height: 44px; }
+  .reserve-date .day small { font-size: 9.5px; letter-spacing: -0.02em; }
 }

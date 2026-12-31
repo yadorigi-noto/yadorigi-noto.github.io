@@ -40,7 +40,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;family=Zen+Old+Mincho:wght@500;600;700&amp;family=Open+Sans:wght@300;400;600&amp;display=swap">
-<link rel="stylesheet" href="../assets/css/style.css?v=ab8dbaa4">
+<link rel="stylesheet" href="../assets/css/style.css?v=923fef99">
 <link rel="stylesheet" href="../assets/css/en.css?v=af181abb">
 </head>
 <body class="lower">
@@ -90,7 +90,7 @@
           <button type="button" aria-label="Next month" data-cal-next><svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" stroke="#292724" fill="none" stroke-width="1.2"></path></svg></button>
         </div>
         <div class="cal" data-cal role="grid" aria-label="Availability calendar"></div>
-        <div class="cal-legend"><span>○ Available</span><span>× Booked</span><span><i></i> Selected</span></div>
+        <div class="cal-legend"><span data-cal-price-note>Figures: nightly rate in yen, up to 2 guests</span><span class="deal-key">Red: lower rate</span><span>× Booked</span><span><i></i> Selected</span></div>
         <p class="cal-status" data-cal-status aria-live="polite"></p>
         <p class="note sp-block">Takes about 3 minutes. No account needed. Free cancellation up to 4 days before.</p>
       </section>
@@ -138,7 +138,7 @@
         <div><span>Check-out</span><span data-sum-out>Not selected</span></div>
         <div><span>Guests</span><span data-sum-guests>2</span></div>
         <div class="total"><span>Total (tax incl.)</span><strong data-sum-total>—</strong></div>
-        <p class="small" style="line-height:1.7">Standard rate: ¥15,000 per group for up to 2 guests, plus ¥7,500 for each extra guest. Rates vary by season: Monday to Thursday nights from 4 January to 28 February 2027 (except nights before public holidays) are ¥13,000 per group, and nights from 22 to 30 May 2027 are ¥21,600 per group plus ¥6,750 for each extra guest. The total is worked out for your dates.</p>
+        <p class="small" style="line-height:1.7">Standard rate: ¥15,000 per group for up to 2 guests, plus ¥7,500 for each extra guest. Rates vary by date, so please check the figures on the calendar.</p>
       </div>
       <p class="form-msg" data-form-msg role="alert" hidden></p>
       <button class="btn-reserve pc-only" type="submit" style="min-height:60px">Continue to payment</button>
@@ -172,6 +172,6 @@
 </footer>
 <script src="../assets/js/config.js?v=dd809b51"></script>
 <script src="../assets/js/main.js?v=d5f20802"></script>
-<script src="../assets/js/reserve.js?v=9e800f73"></script>
+<script src="../assets/js/reserve.js?v=cfbb6eb2"></script>
 </body>
 </html>

@@ -94,6 +94,7 @@
       var dt = new Date(y, m, d), k = key(dt), cls = 'day', mark = '', label = jp(dt), clickable = false;
       var past = dt < minDate || dt > maxDate;
       var full = !!state.booked[k];
+      var pn = perNight(state.guests, dt), deal = pn < perNight(state.guests), price = pn.toLocaleString('en-US');
       var isIn = state.checkin && +dt === +state.checkin, isOut = state.checkout && +dt === +state.checkout;
       var between = state.checkin && state.checkout && dt > state.checkin && dt < state.checkout;
       // チェックインを選んだあとは、満室の日でも「チェックアウト日」としてなら選べる
@@ -101,9 +102,10 @@
       if (past) { cls += ' past'; }
       else if (isIn) { cls += ' in'; mark = 'IN'; clickable = true; label += t(' チェックイン', ' check-in'); }
       else if (isOut) { cls += ' out'; mark = 'OUT'; clickable = true; label += t(' チェックアウト', ' check-out'); }
-      else if (between) { cls += ' between'; mark = ''; clickable = true; }
+      else if (between) { cls += ' between' + (deal ? ' deal' : ''); mark = price; clickable = true; label += ' ' + yen(pn); }
       else if (full && !canBeOut) { cls += ' full'; mark = '×'; label += t(' 満室', ' booked'); }
-      else { mark = ready ? '○' : ''; clickable = ready; label += full ? t(' チェックアウトのみ可', ' check-out only') : t(' 空室', ' available'); }
+      else if (full) { mark = ''; clickable = ready; label += t(' チェックアウトのみ可', ' check-out only'); }
+      else { mark = ready ? price : ''; clickable = ready; if (ready && deal) cls += ' deal'; label += t(' 空室 ', ' available, ') + yen(pn); }
       html += '<button type="button" class="' + cls + '" data-date="' + k + '"' + (clickable ? '' : ' disabled') +
         ' aria-label="' + label + '"' + (isIn || isOut ? ' aria-pressed="true"' : '') + '>' + d + '<small>' + mark + '</small></button>';
     }
@@ -134,8 +136,8 @@
 
   /* ---------- 人数と合計 ---------- */
   var minus = $('[data-guests-minus]'), plus = $('[data-guests-plus]'), out = $('[data-guests-out]');
-  minus.addEventListener('click', function () { state.guests = Math.max(1, state.guests - 1); summary(); });
-  plus.addEventListener('click', function () { state.guests = Math.min(P.maxGuests, state.guests + 1); summary(); });
+  minus.addEventListener('click', function () { state.guests = Math.max(1, state.guests - 1); render(); });
+  plus.addEventListener('click', function () { state.guests = Math.min(P.maxGuests, state.guests + 1); render(); });
 
   /* いちばん安い1泊料金（これから先の期間限定料金も含む）。ページ上部の「〜円〜」と下のバーに使う */
   function fromPrice(g) {
@@ -150,8 +152,11 @@
   var fromEl = document.querySelector('[data-from-price]');
   if (fromEl) fromEl.textContent = EN ? 'from ' + yen(fromPrice(P.baseGuests)) : yen(fromPrice(P.baseGuests)) + '〜';
 
+  var priceNote = document.querySelector('[data-cal-price-note]');
   function summary() {
     var g = state.guests, n = state.checkin && state.checkout ? nights(state.checkin, state.checkout) : 0;
+    // カレンダーの数字が何名分の料金かを、人数に合わせて書き換える
+    if (priceNote) priceNote.textContent = g <= P.baseGuests ? t('数字は1泊の料金（円・2名まで）', 'Figures: nightly rate in yen, up to 2 guests') : t('数字は1泊・' + g + '名の料金（円）', 'Figures: nightly rate in yen for ' + g + ' guests');
     out.textContent = EN ? g : g + '名'; minus.disabled = g <= 1; plus.disabled = g >= P.maxGuests;
     $('[data-sum-in]').textContent = state.checkin ? jp(state.checkin) : t('未選択', 'Not selected');
     $('[data-sum-out]').textContent = state.checkout ? jp(state.checkout) + '　' + nightsTxt(n) : t('未選択', 'Not selected');
