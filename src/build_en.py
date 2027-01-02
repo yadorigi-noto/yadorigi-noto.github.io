@@ -68,7 +68,7 @@ def drawer(name):
   </div>
   <div class="drawer-body">
     <a class="btn-reserve" href="reserve.html">Check availability</a>
-    <p class="small">One group per night · {PRICE_SHORT}</p>
+    <p class="small">One group per night</p>
   </div>
   <nav aria-label="Main (mobile)">{links}<a href="https://www.instagram.com/kominka_yadorigi/" target="_blank" rel="noopener">Instagram</a>{lang_switch(ja, "drawer-lang")}</nav>
   <div class="drawer-logo"><img src="../assets/img/logo-white.png" alt="" width="300" height="1029" loading="lazy"></div>
