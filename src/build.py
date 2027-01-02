@@ -93,7 +93,7 @@ def drawer():
   </div>
   <div class="drawer-body">
     <a class="btn-reserve" href="reserve.html">空室を見て予約する</a>
-    <p class="small">一日一組限定・{PRICE_SHORT}</p>
+    <p class="small">一日一組限定</p>
   </div>
   <nav aria-label="メイン（スマホ）">{links}<a href="https://www.instagram.com/kominka_yadorigi/" target="_blank" rel="noopener">Instagram</a>{lang_switch("drawer-lang")}</nav>
   <div class="drawer-logo"><img src="assets/img/logo-white.png" alt="" width="300" height="1029" loading="lazy"></div>
