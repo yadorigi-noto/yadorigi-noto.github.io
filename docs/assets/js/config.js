@@ -17,7 +17,7 @@ window.YADORIGI = {
   // 変えるときは gas/Code.gs の PRICE_SPECIAL も同じにする
   PRICE: { base: 15000, baseGuests: 2, extraPerGuest: 7500, maxGuests: 4,
     special: [
-      { from: "2027-01-04", to: "2027-02-28", days: [1, 2, 3, 4], except: ["2027-02-10", "2027-02-22"], base: 12000 },
+      { from: "2027-01-05", to: "2027-02-28", days: [0, 1, 2, 3, 4, 5, 6], base: 13500 },
       // SSTR2027（日程は仮。発表されたら直す）：Booking.com・Airbnbの24,000円（2名）・1人7,500円より1割安く
       { from: "2027-05-22", to: "2027-05-30", days: [0, 1, 2, 3, 4, 5, 6], base: 21600, extraPerGuest: 6750 },
       // SSTRの平日（5/23〜27泊）：3サイトとも1人10,000円（perPerson: 1名ごとの料金。1名から人数分）
